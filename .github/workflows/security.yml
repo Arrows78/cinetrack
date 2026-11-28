@@ -2,24 +2,25 @@ name: Security audit
 
 # Dependency advisories are a moving target: a new RustSec/OSV entry turns a
 # scan red with no change to this repository. Gating every push of ci.yml on
-# them made main red whenever the database moved. They run here instead — daily,
-# and on any change that can alter the dependency tree or the ignore list — so a
-# new advisory shows up as its own failing run without blocking unrelated work,
-# while a dependency PR still gets the verdict (the paths below trigger it).
+# them made main red whenever the database moved. They run here instead: daily
+# and on demand, on a push to main that touches the dependency tree, and on
+# every pull request, where `security-ok` is a required check next to `ci-ok`
+# (a vulnerable dependency can no longer be auto-merged). It has to run on every
+# pull request, not only those touching a lockfile, because a required check
+# that is never reported leaves the pull request waiting forever.
 on:
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: &deps
+    paths:
       - "**/Cargo.lock"
       - "**/Cargo.toml"
       - "pnpm-lock.yaml"
       - "**/osv-scanner.toml"
       - ".github/workflows/security.yml"
   pull_request:
-    paths: *deps
 
 permissions:
   contents: read
@@ -69,3 +70,26 @@ jobs:
       scan-args: |-
         -r
         ./
+
+  # One check to require for the scans, like `ci-ok` for the build: it is green
+  # only when both scans are. `if: always()` makes it report a failure when a
+  # scan fails or is skipped instead of being skipped itself, which a required
+  # check would read as passing.
+  security-ok:
+    if: always()
+    needs: [cargo-audit, osv-scan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Fail unless both scans succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needed jobs: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::a scan finished as '$result'"
+              exit 1
+            fi
+          done

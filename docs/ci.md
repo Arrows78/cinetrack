@@ -40,8 +40,7 @@ is still linked to the repository, and without a config Vercel detects
 `src-tauri/Cargo.toml` and runs `cargo build` on a Linux image that lacks GTK
 (`gdk-3.0 was not found`), which put a red `Vercel` status on every commit.
 `vercel.json` turns its Git deployments off. Do not read that status as a CI
-signal; the checks that matter are `ci-ok`, `visual-regression` and the
-`security.yml` jobs.
+signal; the checks that matter are `ci-ok`, `visual-regression` and `security-ok`.
 
 ## One check to require
 
@@ -49,7 +48,8 @@ signal; the checks that matter are `ci-ok`, `visual-regression` and the
 systems) and `ios` all succeeded; it also fails when
 one of them is skipped or cancelled, which a branch-protection rule listing the
 jobs one by one would read as passing. Require `ci-ok` and
-`visual-regression` in the protection rule of `main`, and nothing else. The
+`visual-regression` and `security-ok` in the protection rule of `main`, and
+nothing else. The
 database benchmark runs as a separate `performance` job, informational and
 never part of `ci-ok`.
 
@@ -81,11 +81,13 @@ side in the same PR.
 
 Advisory scans live in `security.yml`, not in `ci.yml`: a new RustSec/OSV entry
 turns them red with no change to the repository, which used to make `main` red
-on its own. They run daily, on demand, and on any push or pull request touching
-a lockfile, a `Cargo.toml`, an `osv-scanner.toml` or the workflow, so a
-dependency PR still gets its verdict and a new advisory surfaces as a failing
-run of its own. Require the `security.yml` checks on dependency PRs if you want
-them blocking.
+on its own. They run daily, on demand, on a push to `main` that touches a
+lockfile, a `Cargo.toml`, an `osv-scanner.toml` or the workflow, and on every
+pull request. `security-ok` (last job of `security.yml`) is the one check to
+require for them, next to `ci-ok`: it is green only when both scans are, so a
+vulnerable dependency cannot be auto-merged. A new advisory therefore blocks
+the pull requests open at that moment, never `main` itself; the daily run
+surfaces it as a failing run of its own.
 
 `osv-scan` reads one `osv-scanner.toml` per lockfile directory (the repo root for
 `pnpm-lock.yaml`, `src-tauri/` for `Cargo.lock`). `cargo-audit` does not read
