@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   sendNotification: vi.fn(),
 }));
 
-vi.mock("@/shared/lib/platform", () => ({ isTauriApp: () => true }));
+vi.mock("@/shared/lib/platform", () => ({ isTauriApp: () => true, isMobileApp: () => false }));
 vi.mock("@tauri-apps/plugin-notification", () => ({
   isPermissionGranted: (...args: unknown[]) => mocks.isPermissionGranted(...args),
   requestPermission: vi.fn(),

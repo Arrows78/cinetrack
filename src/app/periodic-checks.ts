@@ -31,11 +31,17 @@ export async function checkBackgroundNotifications(): Promise<void> {
   if (availabilityOutcome.checked > 0 && availabilityOutcome.failures === availabilityOutcome.checked) {
     toast({ description: i18n.t("tracking.availabilityCheckFailed"), variant: "error" });
   }
-  if (!preferences.notificationsEnabled) return;
+  if (!preferences.notificationsEnabled) {
+    // Turning reminders off must also cancel whatever the mobile OS still holds.
+    await notificationService.syncScheduled([], preferences);
+    return;
+  }
   // Only entries the user actually tracks (library movies, tracked-series
   // episodes) can reach a notification — see buildNotifiableCalendarEntries.
   const entries = await trackingService.buildNotifiableCalendarEntries();
+  // Settle what already fired before replacing the OS's pending reminders.
   await notificationService.notifyDue(entries, preferences);
+  await notificationService.syncScheduled(entries, preferences);
 }
 
 /**

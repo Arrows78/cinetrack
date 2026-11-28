@@ -77,9 +77,14 @@ Before TestFlight/App Store:
 - archive and upload a signed build to App Store Connect;
 - run TestFlight on real devices before production review.
 
-## Important notification limitation
+## Notifications on mobile
 
-The current periodic checks are reliable while CineTrack is running and are refreshed when the app returns to the foreground. That is not the same as guaranteed iOS background scheduling. If reminders must arrive while the app remains suspended or terminated, that requires a native scheduling or push-notification design.
+Calendar reminders (upcoming episodes and releases) are handed to the OS as **local scheduled notifications** (`notificationService.syncScheduled`), so they arrive while the app is suspended or closed, without APNs or a paid developer account. Each periodic check and each return to the foreground replaces the whole pending set, so a changed lead time, a removed title, a profile switch or turning reminders off never leaves a stale one behind. At most 60 are scheduled (iOS keeps 64), soonest first; the rest are picked up on a later pass as dates approach.
+
+Limits that remain:
+
+- the schedule is only refreshed when the app runs, so a title added to the library is scheduled the next time CineTrack is opened;
+- **availability alerts** still need the app to run (they query TMDB), so they stay foreground-only; delivering them while suspended requires a server-side push design (APNs), which in turn requires the Apple Developer Program.
 
 ## Official references
 

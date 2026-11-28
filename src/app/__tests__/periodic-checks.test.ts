@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   checkAll: vi.fn(),
   buildNotifiableCalendarEntries: vi.fn(),
   notifyDue: vi.fn(),
+  syncScheduled: vi.fn(),
   toast: vi.fn(),
   loggerWarn: vi.fn(),
 }));
@@ -23,7 +24,10 @@ vi.mock("@/features/tracking/tracking-service", () => ({
   trackingService: { buildNotifiableCalendarEntries: () => mocks.buildNotifiableCalendarEntries() },
 }));
 vi.mock("@/features/desktop/notification-service", () => ({
-  notificationService: { notifyDue: (...args: unknown[]) => mocks.notifyDue(...args) },
+  notificationService: {
+    notifyDue: (...args: unknown[]) => mocks.notifyDue(...args),
+    syncScheduled: (...args: unknown[]) => mocks.syncScheduled(...args),
+  },
 }));
 vi.mock("@/components/ui/use-toast", () => ({ toast: (...args: unknown[]) => mocks.toast(...args) }));
 vi.mock("@/shared/lib/logger", () => ({
@@ -50,6 +54,7 @@ beforeEach(() => {
   mocks.checkAll.mockResolvedValue({ checked: 0, failures: 0 });
   mocks.buildNotifiableCalendarEntries.mockResolvedValue([]);
   mocks.notifyDue.mockResolvedValue(0);
+  mocks.syncScheduled.mockResolvedValue(0);
 });
 
 // An app left running in the tray is only "started" once: the automatic
@@ -87,6 +92,21 @@ describe("runPeriodicChecks", () => {
     await runPeriodicChecks();
 
     expect(mocks.notifyDue).not.toHaveBeenCalled();
+    // ...but whatever the mobile OS still has pending must be cancelled.
+    expect(mocks.syncScheduled).toHaveBeenCalledWith([], expect.objectContaining({ notificationsEnabled: false }));
+  });
+
+  it("re-schedules the upcoming reminders after settling the ones that already fired", async () => {
+    const entries = [{ id: "e1" }];
+    mocks.buildNotifiableCalendarEntries.mockResolvedValue(entries);
+    const order: string[] = [];
+    mocks.notifyDue.mockImplementation(async () => void order.push("notifyDue"));
+    mocks.syncScheduled.mockImplementation(async () => void order.push("syncScheduled"));
+
+    await runPeriodicChecks();
+
+    expect(order).toEqual(["notifyDue", "syncScheduled"]);
+    expect(mocks.syncScheduled).toHaveBeenCalledWith(entries, preferences);
   });
 });
 

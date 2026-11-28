@@ -6,6 +6,7 @@
   "windows": ["main"],
   "permissions": [
     "sharekit:default",
+    "notification:allow-cancel",
     {
       "identifier": "fs:allow-mkdir",
       "allow": [{ "path": "$APPCACHE/shares" }]

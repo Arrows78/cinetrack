@@ -42,5 +42,11 @@ export const syncRunHistoryKey = (profileId: string) => `cinetrack.sync-run-hist
 /** Ids of the calendar reminders already delivered to one profile. */
 export const sentNotificationsKey = (profileId: string) => `cinetrack.sent-notifications.v2:${profileId}`;
 
+/**
+ * Ids of the calendar reminders handed to the OS scheduler on mobile — the OS
+ * delivers those itself, so the foreground pass must not show them again.
+ */
+export const scheduledNotificationsKey = (profileId: string) => `cinetrack.scheduled-notifications.v1:${profileId}`;
+
 /** What one availability alert has already been told about. */
 export const availabilityBaselineKey = (alertId: string) => `cinetrack.availability-baseline.v1:${alertId}`;

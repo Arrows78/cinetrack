@@ -4,17 +4,23 @@ import type { CalendarEntry, UserPreferences } from "@/types/media";
 
 const mocks = vi.hoisted(() => ({
   isTauriApp: vi.fn(() => false),
+  isMobileApp: vi.fn(() => false),
   isPermissionGranted: vi.fn(),
   requestPermission: vi.fn(),
   sendNotification: vi.fn(),
+  cancelAll: vi.fn(),
 }));
 
-vi.mock("@/shared/lib/platform", () => ({ isTauriApp: mocks.isTauriApp }));
+vi.mock("@/shared/lib/platform", () => ({ isTauriApp: mocks.isTauriApp, isMobileApp: mocks.isMobileApp }));
 
 vi.mock("@tauri-apps/plugin-notification", () => ({
   isPermissionGranted: (...args: unknown[]) => mocks.isPermissionGranted(...args),
   requestPermission: (...args: unknown[]) => mocks.requestPermission(...args),
   sendNotification: (...args: unknown[]) => mocks.sendNotification(...args),
+  cancelAll: (...args: unknown[]) => mocks.cancelAll(...args),
+  Schedule: {
+    at: (date: Date, repeating?: boolean, allowWhileIdle?: boolean) => ({ date, repeating, allowWhileIdle }),
+  },
 }));
 
 import { notificationService } from "../notification-service";
@@ -101,6 +107,8 @@ describe("notificationService", () => {
     mocks.isPermissionGranted.mockReset();
     mocks.requestPermission.mockReset();
     mocks.sendNotification.mockReset();
+    mocks.cancelAll.mockReset();
+    mocks.isMobileApp.mockReturnValue(false);
     localStorage.clear();
   });
 
@@ -411,6 +419,89 @@ describe("notificationService", () => {
       expect(persisted).toHaveLength(500);
       expect(persisted).not.toContain("id-0");
       expect(persisted).toContain("new-entry");
+    });
+  });
+
+  describe("syncScheduled (mobile)", () => {
+    const SCHEDULED_KEY = "cinetrack.scheduled-notifications.v1:profile-1";
+
+    beforeEach(() => {
+      vi.setSystemTime(new Date("2026-01-15T12:00:00Z"));
+      mocks.isTauriApp.mockReturnValue(true);
+      mocks.isMobileApp.mockReturnValue(true);
+      mocks.isPermissionGranted.mockResolvedValue(true);
+    });
+
+    it("does nothing off mobile, leaving the foreground pass in charge", async () => {
+      mocks.isMobileApp.mockReturnValue(false);
+
+      expect(await notificationService.syncScheduled([episodeEntry({ date: "2026-01-25" })], basePreferences)).toBe(0);
+      expect(mocks.cancelAll).not.toHaveBeenCalled();
+      expect(mocks.sendNotification).not.toHaveBeenCalled();
+    });
+
+    it("replaces the pending reminders with one OS-scheduled notification per upcoming entry, soonest first", async () => {
+      const later = episodeEntry({ id: "later", date: "2026-01-28" });
+      const sooner = movieEntry({ id: "sooner", date: "2026-01-25" });
+
+      expect(await notificationService.syncScheduled([later, sooner], basePreferences)).toBe(2);
+
+      expect(mocks.cancelAll).toHaveBeenCalledTimes(1);
+      const titles = mocks.sendNotification.mock.calls.map(([options]) => (options as { title: string }).title);
+      expect(titles).toEqual(["My Movie", "My Series"]);
+      const first = mocks.sendNotification.mock.calls[0]?.[0] as {
+        id: number;
+        schedule: { date: Date; allowWhileIdle: boolean };
+      };
+      expect(Number.isInteger(first.id)).toBe(true);
+      expect(first.schedule.allowWhileIdle).toBe(true);
+      // notifyHoursBefore (24) ahead of the release day's start.
+      expect(first.schedule.date.getTime()).toBe(new Date(2026, 0, 24).getTime());
+      expect(JSON.parse(localStorage.getItem(SCHEDULED_KEY) ?? "[]")).toEqual(["sooner", "later"]);
+    });
+
+    it("skips entries already sent and ones whose time has passed", async () => {
+      localStorage.setItem(SENT_KEY, JSON.stringify(["done"]));
+      const entries = [
+        episodeEntry({ id: "done", date: "2026-01-25" }),
+        episodeEntry({ id: "past", date: "2026-01-15" }),
+        episodeEntry({ id: "ok", date: "2026-01-26" }),
+      ];
+
+      expect(await notificationService.syncScheduled(entries, basePreferences)).toBe(1);
+    });
+
+    it("keeps under the OS pending-notification limit", async () => {
+      const entries = Array.from({ length: 80 }, (_, index) =>
+        episodeEntry({ id: `e-${index}`, date: `2026-03-${String((index % 28) + 1).padStart(2, "0")}` })
+      );
+
+      expect(await notificationService.syncScheduled(entries, basePreferences)).toBe(60);
+      expect(mocks.sendNotification).toHaveBeenCalledTimes(60);
+    });
+
+    it("only cancels when reminders are off or permission is missing", async () => {
+      localStorage.setItem(SCHEDULED_KEY, JSON.stringify(["stale"]));
+      const entries = [episodeEntry({ date: "2026-01-25" })];
+
+      expect(
+        await notificationService.syncScheduled(entries, { ...basePreferences, notificationsEnabled: false })
+      ).toBe(0);
+      mocks.isPermissionGranted.mockResolvedValue(false);
+      expect(await notificationService.syncScheduled(entries, basePreferences)).toBe(0);
+
+      expect(mocks.cancelAll).toHaveBeenCalledTimes(2);
+      expect(mocks.sendNotification).not.toHaveBeenCalled();
+      expect(localStorage.getItem(SCHEDULED_KEY)).toBeNull();
+    });
+
+    it("lets notifyDue mark an already-scheduled reminder as sent without showing it twice", async () => {
+      localStorage.setItem(SCHEDULED_KEY, JSON.stringify(["entry-episode"]));
+
+      expect(await notificationService.notifyDue([episodeEntry(), movieEntry()], basePreferences)).toBe(1);
+
+      expect(mocks.sendNotification).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(localStorage.getItem(SENT_KEY) ?? "[]")).toEqual(["entry-episode", "entry-movie"]);
     });
   });
 });
