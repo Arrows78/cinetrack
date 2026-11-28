@@ -8,9 +8,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request supersedes its older run, but a run on main is
+# never cancelled: back-to-back merges (Dependabot's auto-merge) used to cancel
+# each other and leave main with no verdict for its latest commit.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   frontend:
