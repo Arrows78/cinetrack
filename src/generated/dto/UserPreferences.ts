@@ -89,8 +89,8 @@ export type UserPreferences = {
    */
   hideWatchedInDiscovery: boolean;
   /**
-   * Opt-in "On this day" Home card (see `list_on_this_day_events` in
-   * stats.rs) — surfaces past-year viewing history matching today's
+   * Opt-in "On this day" Home card (see the `list_on_this_day_events`
+   * command in stats/commands.rs) — surfaces past-year viewing history matching today's
    * date. Defaults to `false`: unlike a plain UI filter, this feature
    * resurfaces *what the user watched, and when* unprompted on the
    * app's landing page, which can land as an unwelcome surprise (a title

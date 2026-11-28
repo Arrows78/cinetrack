@@ -4,8 +4,8 @@ import type { ViewingEventType } from "./ViewingEventType";
 /**
  * A single title's own viewing history, notes included — deliberately a
  * separate type from `ViewingEvent` above rather than that struct plus a
- * `note` field: `ViewingEvent` is also constructed by backup.rs's
- * export/import round trip (see `ViewingEvent { .. }` there), and giving it
+ * `note` field: `ViewingEvent` is also constructed by the backup
+ * export/import round trip (backup/export.rs, backup/import.rs) (see `ViewingEvent { .. }` there), and giving it
  * a new required field would force edits to that unrelated, actively
  * changing file for a column those code paths never need to touch (a
  * backup round-trips `note` fine as-is, via `SELECT *`/`INSERT ... note`

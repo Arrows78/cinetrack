@@ -15,8 +15,8 @@ export type ViewingEvent = {
   seasonNumber: number | null;
   episodeNumber: number | null;
   /**
-   * Only ever populated by backup.rs's export (a plain `SELECT *`, which
-   * picks up the column for free) — `list_viewing_events_since_impl`
+   * Only ever populated by the backup export (backup/export.rs's plain
+   * `SELECT *`, which picks up the column for free) — `list_viewing_events_since_impl`
    * below never selects it, since nothing consuming *that* endpoint
    * (stats/wrapped aggregation) needs it. `#[serde(default)]` so
    * importing a pre-this-field backup (no `note` key at all in its JSON)
@@ -27,7 +27,7 @@ export type ViewingEvent = {
    * The event's place in the order events were logged in
    * (`viewing_events.insert_seq`) — what decides which event is the
    * latest of a title, whatever the dates say. Only ever populated by
-   * backup.rs's export, so a restore can replay the events in that order;
+   * the backup export (backup/export.rs), so a restore can replay the events in that order;
    * the stats endpoints leave it `None`. `#[serde(default)]` so a backup
    * from before this field existed deserializes as `None` (those events
    * are then replayed by date, as they were read then).
