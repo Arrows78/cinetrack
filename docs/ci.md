@@ -33,6 +33,16 @@ Linux baselines and opens a PR with them automatically — see
 [`e2e/visual/README.md`](../e2e/visual/README.md) for that workflow and the
 manual `bootstrap-baselines` alternative.
 
+## Vercel
+
+CineTrack is a desktop app, so there is nothing to deploy to Vercel. The project
+is still linked to the repository, and without a config Vercel detects
+`src-tauri/Cargo.toml` and runs `cargo build` on a Linux image that lacks GTK
+(`gdk-3.0 was not found`), which put a red `Vercel` status on every commit.
+`vercel.json` turns its Git deployments off. Do not read that status as a CI
+signal; the checks that matter are `ci-ok`, `visual-regression` and the
+`security.yml` jobs.
+
 ## One check to require
 
 `ci-ok` (last job of `ci.yml`) is green only when `frontend`, `rust` (all three
