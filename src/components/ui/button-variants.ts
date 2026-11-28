@@ -16,9 +16,11 @@ export const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-4 py-2",
-        sm: "h-9 rounded-xl px-3",
+        // pointer-coarse:min-* lifts the hit area to Apple's 44pt minimum on
+        // touch only (min-* wins over a call site's own h-/size- override).
+        sm: "h-9 rounded-xl px-3 pointer-coarse:min-h-11",
         lg: "h-12 px-6 text-base",
-        icon: "h-10 w-10",
+        icon: "h-10 w-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
         auth: "h-12 w-full px-6 text-body-sm",
       },
     },

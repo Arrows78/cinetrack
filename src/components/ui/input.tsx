@@ -8,10 +8,13 @@ const inputVariants = cva(
     variants: {
       size: {
         // Prominent inputs (search-bar.tsx).
-        default: "h-11 rounded-2xl bg-card/70 px-4 py-2 text-body-sm",
+        default: "h-11 rounded-2xl bg-card/70 px-4 py-2 text-body-sm pointer-coarse:text-[16px]",
         // Compact form fields (settings, filters, editors) — no explicit
         // text size, matching the hand-rolled markup this variant replaces.
-        sm: "h-10 rounded-xl bg-background px-3",
+        // Both boxed variants pin 16px on touch: iOS Safari/WKWebView zooms
+        // the page when a focused field renders below 16px, and a px value
+        // (not rem) keeps Compact mode's 90% root from shrinking it again.
+        sm: "h-10 rounded-xl bg-background px-3 pointer-coarse:text-[16px]",
         // Borderless field for a row that draws its own underline (see
         // auth-text-field.tsx) — no box, no ring, just the bare text.
         underline:

@@ -17,6 +17,11 @@ vi.mock("@clerk/clerk-js/no-rhc", () => ({
   },
 }));
 
+// isMobileApp() reads the OS through plugin-os, which only works inside a real
+// Tauri webview — default to a desktop OS and let a test flip it to "ios".
+const osTypeMock = vi.hoisted(() => vi.fn(() => "macos"));
+vi.mock("@tauri-apps/plugin-os", () => ({ type: osTypeMock }));
+
 vi.mock("@tauri-apps/plugin-http", () => ({
   fetch: vi.fn().mockResolvedValue(new Response(null)),
 }));
@@ -35,6 +40,7 @@ describe("auth-client", () => {
     vi.stubEnv("VITE_AUTH_DESKTOP_REDIRECT_URL", "");
     vi.stubEnv("VITE_AUTH_WEB_REDIRECT_URL", "");
     Reflect.deleteProperty(window, "__TAURI_INTERNALS__");
+    osTypeMock.mockReturnValue("macos");
     clerkConstructorMock.mockClear();
     clerkLoadMock.mockReset().mockResolvedValue(undefined);
     onBeforeRequestMock.mockClear();
@@ -249,12 +255,11 @@ describe("auth-client", () => {
       expect(getAuthRedirectUrl()).toBe(DESKTOP_OAUTH_LOOPBACK_URL);
     });
 
-    it("defaults to the custom protocol on a mobile Tauri user agent", async () => {
+    it("defaults to the custom protocol on a mobile Tauri OS", async () => {
       (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
-      const userAgent = vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("iPhone");
+      osTypeMock.mockReturnValue("ios");
       const { getAuthRedirectUrl } = await importFresh();
       expect(getAuthRedirectUrl()).toBe("cinetrack://auth/callback");
-      userAgent.mockRestore();
     });
 
     it("keeps the loopback callback in Vite dev even if the env points at cinetrack://", async () => {

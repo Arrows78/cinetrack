@@ -1,5 +1,5 @@
 import { clerkConfig, bootstrapClerkInstance, getClerkInstance } from "@/shared/lib/clerk-instance";
-import { isTauriApp } from "@/shared/lib/platform";
+import { isMobileApp, isTauriApp } from "@/shared/lib/platform";
 
 export type SocialAuthProvider = "apple" | "facebook" | "google" | "x";
 
@@ -33,7 +33,7 @@ export const DESKTOP_OAUTH_SCHEME_URL = "cinetrack://auth/callback";
 
 export function getAuthRedirectUrl(): string {
   if (isTauriApp()) {
-    if (/iphone|ipad|ipod|android/i.test(navigator.userAgent)) {
+    if (isMobileApp()) {
       return import.meta.env.VITE_AUTH_DESKTOP_REDIRECT_URL?.trim() || DESKTOP_OAUTH_SCHEME_URL;
     }
 
