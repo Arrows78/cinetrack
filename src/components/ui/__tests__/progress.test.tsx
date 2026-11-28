@@ -27,7 +27,7 @@ describe("Progress", () => {
   it("clamps a value above the maximum to full and a negative value to empty", () => {
     const over = render(<Progress value={12} max={10} />);
     expect((over.container.querySelector('[class*="bg-primary"]') as HTMLElement).style.transform).toBe(
-      "translateX(-0%)"
+      "translateX(0%)"
     );
     const under = render(<Progress value={-3} max={10} />);
     expect((under.container.querySelector('[class*="bg-primary"]') as HTMLElement).style.transform).toBe(
