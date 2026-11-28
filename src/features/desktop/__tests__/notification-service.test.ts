@@ -495,6 +495,20 @@ describe("notificationService", () => {
       expect(localStorage.getItem(SCHEDULED_KEY)).toBeNull();
     });
 
+    it("still reports what it scheduled when the local record can't be saved", async () => {
+      const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("quota");
+      });
+
+      try {
+        expect(await notificationService.syncScheduled([episodeEntry({ date: "2026-01-25" })], basePreferences)).toBe(
+          1
+        );
+      } finally {
+        setItem.mockRestore();
+      }
+    });
+
     it("lets notifyDue mark an already-scheduled reminder as sent without showing it twice", async () => {
       localStorage.setItem(SCHEDULED_KEY, JSON.stringify(["entry-episode"]));
 
