@@ -1,4 +1,4 @@
-# Config for the osv-scan CI job (.github/workflows/ci.yml) — osv-scanner
+# Config for the osv-scan job (.github/workflows/security.yml) — osv-scanner
 # auto-discovers a config file per lockfile directory during its recursive
 # scan, so this lives next to Cargo.lock rather than at the repo root.
 #
@@ -195,3 +195,55 @@ reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upst
 id = "GHSA-hjqx-j4rw-g7xv"
 ignoreUntil = 2027-01-24
 reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
+
+# RUSTSEC ids of the zip 8.6.0 advisories above. The cargo-audit job reads its
+# ignore list from the `id = "RUSTSEC-..."` lines of this file (security.yml);
+# osv-scanner already matches the GHSA aliases, cargo-audit only knows RUSTSEC.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0429"
+ignoreUntil = 2027-01-24
+reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0545"
+ignoreUntil = 2027-01-24
+reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0546"
+ignoreUntil = 2027-01-24
+reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0547"
+ignoreUntil = 2027-01-24
+reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0548"
+ignoreUntil = 2027-01-24
+reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
+
+# libsqlite3-sys 0.30.1 bundles SQLite < 3.54.0, which can return stale memory
+# when a database is opened together with a crafted -wal sibling of another
+# page size. Pinned by sqlx-sqlite 0.9.1 (the fix is libsqlite3-sys >= 0.39);
+# the app only opens its own app.db and the user's own backups. Drop this once
+# sqlx moves up.
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0459"
+ignoreUntil = 2027-01-24
+reason = "libsqlite3-sys pinned to 0.30.1 by sqlx-sqlite 0.9.1; exploiting it needs a crafted database + -wal pair opened locally, and the app only opens its own database"
+
+# chrono / chrono-tz: "unmaintained" notices, all versions affected, no patched
+# release. Both are used directly (UTC timestamps, per-event zone offsets for the
+# statistics); jiff or time would mean rewriting the local-time code.
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-01-24
+reason = "chrono unmaintained notice (no exploit, no fixed version); replacing it means rewriting the time-zone bucketing"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0555"
+ignoreUntil = 2027-01-24
+reason = "chrono-tz unmaintained notice (no exploit, no fixed version); replacing it means rewriting the time-zone bucketing"

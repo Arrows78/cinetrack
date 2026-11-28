@@ -228,42 +228,6 @@ jobs:
       - name: Build for iOS Simulator (no code signing)
         run: pnpm ios:build:sim
 
-  cargo-audit:
-    runs-on: ubuntu-24.04
-    # rustsec/audit-check reports its result as a GitHub Check Run, which
-    # needs write access beyond the workflow's default contents:read — without
-    # it the action itself fails with "Resource not accessible by integration"
-    # even when the audit found zero vulnerabilities.
-    permissions:
-      contents: read
-      checks: write
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Audit Rust dependencies against the RustSec advisory database
-        uses: rustsec/audit-check@69366f33c96575abad1ee0dba8212993eecbe998 # v2.0.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          working-directory: src-tauri
-          # The same IDs as src-tauri/osv-scanner.toml, with the reasons given
-          # there (cargo-audit does not read that config here): the updater
-          # itself is fixed at zip 9.0.5; the remaining zip 8.6.0 copy is only
-          # a libsodium-sys-stable build-dependency. crypto-bigint 0.5 remains
-          # pinned by Stronghold's k256 stack.
-          ignore: RUSTSEC-2026-0367,RUSTSEC-2026-0368,RUSTSEC-2026-0369,RUSTSEC-2026-0387
-
-  osv-scan:
-    permissions:
-      contents: read
-      security-events: write
-      actions: read
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
-    with:
-      scan-args: |-
-        -r
-        ./
-
   # The database benchmark is informational (it never gates a merge) and takes
   # several minutes: it runs beside the Rust job instead of at the end of its
   # Linux leg, so it no longer extends the time a PR waits for a verdict.
@@ -378,7 +342,7 @@ jobs:
   # skipped itself — a skipped required check reads as passing.
   ci-ok:
     if: always()
-    needs: [frontend, rust, ios, cargo-audit, osv-scan]
+    needs: [frontend, rust, ios]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
 

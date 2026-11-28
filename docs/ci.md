@@ -1,8 +1,10 @@
 # Continuous integration
 
 The CI pipeline is split into a frontend job, a cross-platform Rust job, and a
-visual-regression workflow. All jobs use pinned GitHub Action revisions and
-cancel superseded runs for the same branch or pull request.
+visual-regression workflow, plus a separate `security.yml` for dependency
+advisories. All jobs use pinned GitHub Action revisions. A newer push to a pull
+request cancels its older run; a run on `main` is never cancelled, so
+back-to-back merges each get a verdict.
 
 The frontend job checks generated contracts, architecture boundaries, lint,
 formatting, TypeScript, unit coverage, the production build, version
@@ -34,7 +36,7 @@ manual `bootstrap-baselines` alternative.
 ## One check to require
 
 `ci-ok` (last job of `ci.yml`) is green only when `frontend`, `rust` (all three
-systems), `ios`, `cargo-audit` and `osv-scan` all succeeded; it also fails when
+systems) and `ios` all succeeded; it also fails when
 one of them is skipped or cancelled, which a branch-protection rule listing the
 jobs one by one would read as passing. Require `ci-ok` and
 `visual-regression` in the protection rule of `main`, and nothing else. The
@@ -67,12 +69,21 @@ side in the same PR.
 
 ## Advisory ignores
 
+Advisory scans live in `security.yml`, not in `ci.yml`: a new RustSec/OSV entry
+turns them red with no change to the repository, which used to make `main` red
+on its own. They run daily, on demand, and on any push or pull request touching
+a lockfile, a `Cargo.toml`, an `osv-scanner.toml` or the workflow, so a
+dependency PR still gets its verdict and a new advisory surfaces as a failing
+run of its own. Require the `security.yml` checks on dependency PRs if you want
+them blocking.
+
 `osv-scan` reads one `osv-scanner.toml` per lockfile directory (the repo root for
-`pnpm-lock.yaml`, `src-tauri/` for `Cargo.lock`) and `cargo-audit` takes its
-ignore list from the `ignore:` input of its step in `ci.yml` (the action does
-not read an `audit.toml`). Every ignore carries its reason, and the osv ones
-expire on their own (`ignoreUntil`). Keep the Rust lists of the two scanners in
-step.
+`pnpm-lock.yaml`, `src-tauri/` for `Cargo.lock`). `cargo-audit` does not read
+that file, so its step collects every `id = "RUSTSEC-..."` line of
+`src-tauri/osv-scanner.toml`: that file is the single list of accepted Rust
+advisories. List the RUSTSEC id of an advisory there (alongside its GHSA alias if
+it has one). Every ignore carries its reason, and expires on its own
+(`ignoreUntil`).
 
 For local changes, run the narrowest relevant command while iterating and use
 `pnpm validate` before opening a pull request.
