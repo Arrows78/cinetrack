@@ -32,11 +32,11 @@ const EMPTY_TRACKED_SERIES: never[] = [];
 const statusOptions: LibraryStatusFilter[] = ["all", "planned", "watching", "paused", "completed", "dropped"];
 
 // "nextEpisode" is a client-only sort mode (see library-filtering.ts) with
-// no Rust-side counterpart — it's only ever reachable when isServerPaginated
-// is already false (the series hub, never the standalone /library page this
-// value actually reaches), so this fallback is never really exercised; it
-// exists only so LibrarySortMode stays assignable where the Rust-backed
-// LibrarySort contract (server queries, saved filters) is expected.
+// no Rust-side counterpart. It's only reachable on the series hub, where
+// isServerPaginated is already false, so the server query never sees this
+// fallback; a filter saved while it's active is stored as "recent", since
+// the Rust-backed LibrarySort contract (server queries, saved filters) has
+// no value for it.
 function toLibrarySort(mode: LibrarySortMode): LibrarySort {
   return mode === "nextEpisode" ? "recent" : mode;
 }

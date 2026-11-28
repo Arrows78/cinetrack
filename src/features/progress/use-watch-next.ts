@@ -384,7 +384,7 @@ export function useTodayHubEpisodes(
       .catch((error: unknown) => logger.warn(`[watch-next] Tracked series refresh failed: ${String(error)}`));
   }, [results, refreshTrackedSeries]);
   // `results` (one entry per input series, resolved or not) is also what
-  // needs-attention-section.tsx's selectBacklogSeries needs to tell a real
+  // today-hub.tsx's selectBacklogSeries call needs to tell a real
   // aired-episode backlog apart from TMDB's total just outrunning what's
   // aired so far — reusing this same resolution pass instead of a second one.
   return { ...groups, isLoading, isError: results.some((result) => result.isError), results };

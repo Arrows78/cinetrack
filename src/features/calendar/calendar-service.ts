@@ -14,10 +14,10 @@ import type { CalendarEntry, Season } from "@/types/media";
 // How many per-series TMDB detail/season lookups run at once. Every tracked
 // series is included (no arbitrary cap) — this only bounds how many of
 // those lookups are in flight simultaneously, so a large tracked list takes
-// longer rather than firing hundreds of requests at once. Bumped from 5 to
-// 8: lookups now go through queryClient.fetchQuery (see below), which
-// dedupes identical in-flight requests and short-circuits on a cache hit, so
-// a higher fan-out no longer means proportionally more real TMDB calls.
+// longer rather than firing hundreds of requests at once. Lookups go
+// through queryClient.fetchQuery (see below), which dedupes identical
+// in-flight requests and short-circuits on a cache hit, so a higher fan-out
+// doesn't mean proportionally more real TMDB calls.
 const SERIES_LOOKUP_CONCURRENCY = 8;
 // Upcoming movies beyond this many pages are not worth paginating into for
 // a 60-day window. The feed is sorted by popularity, so dates on one page

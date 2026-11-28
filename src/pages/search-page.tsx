@@ -63,7 +63,7 @@ export function SearchPage() {
   const { data: preferences } = usePreferences();
   // Typed against searchRoute's own validateSearch (router-config.tsx) —
   // zod already guarantees `scope` is a real SearchScope, so there's no
-  // manual URLSearchParams parsing or runtime enum check to do here anymore.
+  // runtime enum check to do here.
   const routeSearch = useRouteSearch({ from: "/search" });
   const genreMovie = routeSearch.genreMovie;
   const genreSeries = routeSearch.genreSeries;
@@ -80,7 +80,7 @@ export function SearchPage() {
   // from another page) still flow through the checks below.
   // Normalized to the same "empty means undefined" shape the sync effect
   // below writes to the URL, so the mount-time comparison doesn't see a
-  // false mismatch between "" (from URLSearchParams) and undefined.
+  // false mismatch between "" (urlQuery's fallback) and undefined.
   const lastPushedQueryRef = useRef<string | undefined>(urlQuery || undefined);
   const lastPushedScopeRef = useRef<SearchScope | undefined>(urlScope ?? undefined);
 

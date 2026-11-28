@@ -8,7 +8,7 @@ use crate::error::ApiError;
 /// waiting" are the three README examples this ships for. Unlike a custom
 /// list (`lists::custom`), it never stores which media items match: `rules`
 /// is evaluated live against the current library every time the smart list
-/// is opened (see src/features/library/smart-list-evaluation.ts), so this
+/// is opened (see src/features/smart-lists/smart-list-evaluation.ts), so this
 /// command layer's only job is CRUD over the rule definition itself.
 ///
 /// `rules` is deliberately an opaque `serde_json::Value` here rather than a

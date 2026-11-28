@@ -333,7 +333,6 @@ export async function resolveRetryableWatchlist(
  * progress tick before and after each, and the same failure policy for all of
  * them — a throw is logged, and `onFailure` records the item as unmatched and
  * retryable so one bad title never aborts the run or disappears silently.
- * (The three phases used to each carry their own copy of this.)
  */
 async function runPhase<T>(options: {
   phase: TvTimeImportProgress["phase"];
@@ -401,8 +400,8 @@ export async function applyTvTimeImport(
   // Episodes and movies touch disjoint parts of `summary` (each owns its own
   // counters and undo bucket) and only share append-only arrays
   // (unmatched/ambiguous/retryable) — safe to run together rather than one
-  // full phase after another, which used to make a large export take several
-  // minutes end to end for no reason other than the code awaiting in sequence.
+  // full phase after another, which would make a large export take several
+  // minutes end to end for no reason other than awaiting in sequence.
   await Promise.all([
     runPhase({
       phase: "series",

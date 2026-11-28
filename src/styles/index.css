@@ -15,7 +15,7 @@
 @config "../../tailwind.config.ts";
 
 /**
- * WCAG contrast audit — every ratio below is computed (relative-luminance
+ * WCAG contrast table — every ratio below is computed (relative-luminance
  * formula, not eyeballed) and re-verified whenever a value in this file
  * changes; the design-system catalog's Colors section renders the same
  * numbers live. Two real failures were caught this way and fixed in place
@@ -93,8 +93,7 @@
   /* White, not dark text: unlike primary/destructive, accent doesn't get
      brighter in dark mode (28% here vs 22% in .light — both dark teals), so
      it needs the same light foreground light mode already uses correctly.
-     Dark text here (as this read until an audit caught it) computes to
-     2.9:1 — fails AA. White is 5.9:1 (AA). */
+     Dark text here computes to 2.9:1 — fails AA. White is 5.9:1 (AA). */
   --accent-foreground: 0 0% 98%;
 
   --destructive: 0 72% 62%;

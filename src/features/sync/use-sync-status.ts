@@ -31,10 +31,9 @@ export function useSyncStatus() {
   // rule forbids) ticks independently of the query above, so the estimate
   // stays roughly live even between its own 30s refetches. A rough estimate,
   // not a real countdown — the interval itself is a fixed constant, not a
-  // user-configurable preference (an audit finding flagged the lack of any
-  // visual feedback at all here, and the fix is scoped to this —
-  // SyncStatusCard already showing lastSyncedAt/pending/failed/conflicts
-  // covers the rest of that finding).
+  // user-configurable preference (SyncStatusCard already shows
+  // lastSyncedAt/pending/failed/conflicts; this only adds feedback on when
+  // the next check is due).
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 15_000);

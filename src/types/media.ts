@@ -31,9 +31,9 @@ export interface CastMember {
   order?: number;
 }
 
-// A crew credit — currently only ever populated with "Director" jobs (see
-// mapCrew in api/mapper.ts), which is all the people-based discovery and
-// collection features need for v1. Kept as its own shape (rather than
+// A crew credit — only ever populated with directing and writing jobs (see
+// mapCrew/mapWriters in features/media/api/mapper.ts), which is all the
+// people-based discovery and collection features need. Kept as its own shape (rather than
 // reusing CastMember, which carries a "character" field crew members don't
 // have) since TMDB's own credits response distinguishes cast from crew too.
 export interface CrewMember {
@@ -67,7 +67,7 @@ export interface MediaSummary {
   // the codebase already sets) so this addition doesn't force every one of
   // those pre-existing literals — test fixtures, design-system sample
   // data, etc. — to be updated just to keep typechecking. Consumers that
-  // care (people-you-watch.ts) treat a missing value the same as `[]`.
+  // care (use-people-you-watch.ts) treat a missing value the same as `[]`.
   /** Directors from this title's credits (job === "Director"). Undefined/empty unless fetched via a detail endpoint that appends credits. */
   directors?: CrewMember[];
   /** Writing credits from this title's credits (job in "Writer"/"Screenplay"/"Story"). Undefined/empty unless fetched via a detail endpoint that appends credits. */
@@ -242,7 +242,7 @@ export type SmartListProviderFilter = "any" | "mine" | number;
 // without needing a generic rule engine. Rust never inspects this shape (see
 // src-tauri/src/lists/smart/'s doc comment) — it's stored and
 // round-tripped as opaque JSON, and evaluated entirely client-side (see
-// src/features/library/smart-list-evaluation.ts).
+// src/features/smart-lists/smart-list-evaluation.ts).
 export interface SmartListRules {
   status: LibraryStatus | "any";
   mediaType: SmartListMediaTypeFilter;
@@ -271,7 +271,7 @@ export interface SmartList {
 // `VALID_PAGES` in src-tauri/src/lists/saved_filters/.
 export type SavedFilterPage = "library" | "search" | "tracking" | "history";
 
-// LibraryExplorer's own filter-control state (src/components/media/library-explorer.tsx),
+// LibraryExplorer's own filter-control state (src/components/media/library/library-explorer.tsx),
 // captured verbatim — reopening a saved filter is just "set the page's state
 // back to this object," entirely client-side (see
 // src/features/saved-filters/saved-filter-repository.ts's doc comment).

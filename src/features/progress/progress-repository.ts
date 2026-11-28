@@ -44,13 +44,12 @@ const episodeProgress = createBatchLoader<number, EpisodeProgress[]>({
 });
 
 // The seen_movies/episode_progress/tracked_series/viewing_events writes live
-// in Rust (see src-tauri/src/commands/progress.rs) — this repository is a
-// thin invoke() wrapper around them. History logging for episode/season/
-// series toggles used to be a separate invoke() call from here (a genuine
-// non-atomicity risk: a crash between the two would toggle progress but
-// silently drop the history entry), so it's now also done in Rust, in the
-// same transaction as the toggle — matching how toggleMovieSeen already
-// worked. getNextEpisode/calculateSeriesProgress are pure computations over
+// in Rust (see src-tauri/src/progress/repository.rs) — this repository is a
+// thin invoke() wrapper around them. History logging for every toggle is
+// done in Rust too, in the same transaction as the toggle itself, never as a
+// separate invoke() from here: a crash between two calls would toggle
+// progress but silently drop the history entry. getNextEpisode/
+// calculateSeriesProgress are pure computations over
 // already-fetched data and live in progress-utils.ts, not here.
 export const progressRepository = {
   async isMovieSeen(movieId: number): Promise<boolean> {
@@ -62,7 +61,7 @@ export const progressRepository = {
   // and only ever writes it once, at the moment this call's viewing_events
   // row is inserted. There's no separate "attach a note after the fact"
   // command: a repeat call with the same `watched` value is a no-op (see
-  // the idempotency guard in progress.rs), so a caller can't add a note to
+  // the idempotency guard in progress/repository.rs), so a caller can't add a note to
   // an already-applied watch by calling this again.
   async toggleMovieSeen(movie: MediaSummary, watched: boolean, watchedAt = nowIso(), note?: string): Promise<void> {
     await invokeTypedCommand(progressCommands.toggleMovieSeen, { movie, watched, watchedAt, note: note ?? null });
@@ -169,7 +168,7 @@ export const progressRepository = {
 
   // One title's full watch history (every viewing_events row, most recent
   // first), notes included where one was written — see
-  // list_viewing_events_for_media in src-tauri/src/commands/stats.rs.
+  // list_viewing_events_for_media in src-tauri/src/stats/.
   async listViewingEventsForMedia(mediaId: number, mediaType: MediaType): Promise<ViewingEventNote[]> {
     return invokeTypedCommand(progressCommands.listViewingEventsForMedia, { mediaId, mediaType });
   },

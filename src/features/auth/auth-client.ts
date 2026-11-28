@@ -16,9 +16,9 @@ function readInteger(value: string | undefined, fallback: number, minimum: numbe
 export const authConfig = {
   configured: clerkConfig.configured,
   required: import.meta.env.VITE_AUTH_REQUIRED === "true",
-  // Clerk's email one-time code is a fixed 6-digit code — unlike Supabase's
-  // Auth settings, Clerk doesn't expose a per-instance configurable length,
-  // so this is no longer read from an env var (VITE_AUTH_OTP_LENGTH is gone).
+  // Clerk's email one-time code is a fixed 6-digit code — Clerk doesn't
+  // expose a per-instance configurable length, so this isn't read from an
+  // env var.
   otpLength: 6,
   otpResendSeconds: readInteger(import.meta.env.VITE_AUTH_OTP_RESEND_SECONDS, 60, 30, 300),
   termsUrl: import.meta.env.VITE_TERMS_URL?.trim() || undefined,

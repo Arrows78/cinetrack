@@ -24,9 +24,9 @@ interface CheckAllOptions {
   // notification-service.ts's notifyDue for calendar reminders.
   desktopNotificationsEnabled?: boolean;
   // Falls back to the profile's own preferred streaming services when an
-  // alert has none of its own selected — previously fell back to "every
-  // platform", so an alert with no explicit provider notified for a
-  // service the user doesn't even subscribe to.
+  // alert has none of its own selected — not "every platform", which would
+  // notify an alert with no explicit provider for a service the user
+  // doesn't even subscribe to.
   preferredProviderIds?: number[];
 }
 
@@ -162,9 +162,9 @@ export const availabilityMonitor = {
     }
 
     // The caller needs `failures` to tell "checked everything, nothing new"
-    // apart from "every check threw" — both used to come back as changes: 0,
-    // so a total TMDB outage was indistinguishable from a quiet day and the
-    // user was never told their alerts had stopped working.
+    // apart from "every check threw" — both come back as changes: 0, so
+    // without it a total TMDB outage is indistinguishable from a quiet day
+    // and the user is never told their alerts have stopped working.
     return { changes, failures, checked: alerts.length };
   },
 };

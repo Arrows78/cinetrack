@@ -146,8 +146,9 @@ const mapCast = (cast?: TmdbCastDto[]): CastMember[] => {
   return [...byId.values()].slice(0, 12);
 };
 
-// Only "Director" jobs — that's all the people-based discovery rail and
-// collection features need for v1 (see CrewMember's doc comment in
+// Only "Director" jobs (writers go through mapWriters below) — that's all
+// the people-based discovery rail and collection features need (see
+// CrewMember's doc comment in
 // types/media.ts). A title can have more than one credited director
 // (co-directed films), so this keeps all of them rather than just the first.
 const mapCrew = (crew?: TmdbCrewDto[]): CrewMember[] =>

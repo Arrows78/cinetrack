@@ -28,7 +28,7 @@ export interface TmdbTvKeywordsDto {
 export interface TmdbReleaseDateDto {
   certification: string;
   // TMDB's TheatricalLimited/Theatrical/Digital/Physical/TV release-type
-  // enum — unused today (resolveCertification in mapper.ts just takes the
+  // enum — unused today (resolveMovieCertification in mapper.ts just takes the
   // first non-empty certification for the region) but kept typed since it's
   // part of the real response shape.
   type: number;

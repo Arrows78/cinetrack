@@ -1,8 +1,7 @@
 //! Backup export: every table read in full, in one transaction, and mapped to
 //! the portable DTOs. Each table is read independent of the other command
-//! modules' own (profile-scoped) queries, matching how the original
-//! portable-data-export.ts never reused library-repository.ts's queries
-//! either.
+//! modules' own (profile-scoped) queries, so a change to one feature's
+//! read path can never silently change what a backup contains.
 
 use serde_json::Value;
 use sqlx::SqlitePool;

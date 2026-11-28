@@ -33,7 +33,8 @@ fn sorted(mut columns: Vec<&str>) -> Vec<String> {
 /// any table column that has no matching Row struct field, so a column
 /// added to a table later would vanish from every backup export without
 /// either query erroring. Each expected list mirrors its Row struct's
-/// fields exactly (checked by hand against 001-initial-schema.ts); a few
+/// fields exactly (checked by hand against migrations/001-initial-schema.sql and the later
+/// migrations that alter each table); a few
 /// tables list fewer columns than they have — those gaps are intentional
 /// (see comments) rather than a Row struct oversight.
 #[tokio::test]
@@ -498,7 +499,7 @@ fn parse_number_array_returns_empty_for_non_array_json() {
 
 #[test]
 fn parse_number_array_filters_out_non_numeric_elements() {
-    // Mirrors `tolerates_corrupt_provider_ids_json` in availability.rs:
+    // Mirrors `tolerates_corrupt_provider_ids_json` in availability/models.rs:
     // non-number elements are silently dropped rather than failing the
     // whole parse.
     assert_eq!(parse_number_array("[1,\"two\",3,null,4.5]"), vec![1, 3]);
@@ -839,7 +840,7 @@ async fn export_surfaces_an_error_for_an_unknown_viewing_event_type_in_the_datab
 // #[tauri::command] wrapper tests — these three are pure one-line
 // delegations to already-tested `_impl` functions above, so each just
 // needs a minimal happy-path call through a real `tauri::State` (built
-// via `tauri::test::mock_app()`, see profiles.rs's
+// via `tauri::test::mock_app()`, see profiles/commands.rs's
 // `list_profiles_command_returns_the_default_profile` for the same
 // shape) to close the wrapper-line coverage gap.
 // ------------------------------------------------------------------

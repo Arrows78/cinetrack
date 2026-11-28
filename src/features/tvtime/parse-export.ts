@@ -241,7 +241,7 @@ export function normalizeExport(data: TvTimeExport): TvTimeExport {
   const movieMap = new Map<string, TvTimeMovie>();
   for (const movie of data.movies) {
     // Title *and* year: two different films can share a title (remakes),
-    // and merging them silently dropped one from the import.
+    // and merging them would silently drop one from the import.
     const key = `${movie.title.toLowerCase()}|${movie.year ?? ""}`;
     const existing = movieMap.get(key);
     if (!existing || movie.watchedAt < existing.watchedAt) movieMap.set(key, movie);
@@ -280,8 +280,8 @@ export interface ParsedTvTimeFiles {
  * Parses every selected/extracted file (in any order, any subset) into one
  * normalized export, tracking which ones weren't recognized at all — a
  * GDPR export .zip has far more files in it than the 6 this feature reads,
- * and silently ignoring an unrecognized selection left users with no way to
- * tell why nothing happened for a given file.
+ * and silently ignoring an unrecognized selection would leave users with no
+ * way to tell why nothing happened for a given file.
  */
 export function parseTvTimeFiles(files: TvTimeFile[]): ParsedTvTimeFiles {
   const accumulator = emptyExport();

@@ -168,9 +168,10 @@ export function CommandPalette() {
   const setPreference = preferences.setPreference;
 
   // Contextual actions — only meaningful on a movie/series detail page, so
-  // both hooks below stay disabled (no IPC call at all) everywhere else:
-  // useMovieSeen's own `enabled` gate gets NaN off a movie page, and
-  // useAvailabilityAlert takes an explicit `enabled` for the same reason.
+  // the hooks below stay disabled (no IPC call at all) everywhere else:
+  // useMovieSeen's own `enabled` gate gets NaN off a movie page,
+  // useAvailabilityAlert and useAddToLibraryToggle take an explicit `enabled`
+  // for the same reason, and useNextEpisodes gets an empty series list.
   const currentDetail = useCurrentDetailMedia();
   const region = preferences.data?.region ?? DEFAULT_PREFERRED_REGION;
   const providerIds = preferences.data?.preferredProviderIds ?? [];
@@ -642,9 +643,9 @@ function PaletteRow({
   );
 }
 
-// Sits as a sibling of the row's own <button> (never nested inside it —
-// nested interactive elements are invalid HTML and would make the row's
-// click target ambiguous) so a click here can mark the movie watched
+// Sits as a sibling of the row's own role="option" element (never nested
+// inside it — nested interactive elements are invalid HTML and would make
+// the row's click target ambiguous) so a click here can mark the movie watched
 // without triggering the row's own navigate-away action.
 function QuickLogButton({ media }: { media: MediaSummary }) {
   const { t } = useTranslation();

@@ -2,9 +2,9 @@ import { BaseDirectory, exists, mkdir, readTextFile, remove, rename, stat, write
 import { isTauriApp } from "@/shared/lib/platform";
 
 // Background maintenance (backup, availability checks, notifications,
-// desktop init) previously only ever logged to console.warn — invisible
-// once the devtools console is closed, and gone entirely on the next
-// restart. This gives those failures a local, rotating file so a user
+// desktop init) fails out of sight: console.warn alone is invisible once the
+// devtools console is closed, and gone entirely on the next restart. This
+// gives those failures a local, rotating file so a user
 // (or whoever is helping them) can actually see what went wrong, without
 // any remote telemetry.
 const LOG_DIR = "logs";
@@ -31,9 +31,9 @@ async function rotateIfNeeded(): Promise<void> {
   }
 }
 
-// Every write goes through one promise chain: two lines logged in the same
-// tick used to run mkdir/stat/rotate/append concurrently, so one rotation
-// could rename the file under another's append and drop lines.
+// Every write goes through one promise chain: otherwise two lines logged in
+// the same tick run mkdir/stat/rotate/append concurrently, and one rotation
+// can rename the file under another's append and drop lines.
 let writeQueue: Promise<void> = Promise.resolve();
 let logDirReady = false;
 
@@ -83,7 +83,7 @@ export const logger = {
     void appendLine("error", message);
   },
 
-  /** Most recent log lines first the rotated file, then the current one — for the Settings diagnostics view. */
+  /** The last `maxLines` log lines, oldest first (the rotated file, then the current one) — for the Settings diagnostics view. */
   async readRecent(maxLines = 200): Promise<string[]> {
     if (!isTauriApp()) return [];
     const [rotated, current] = await Promise.all([readFileIfPresent(ROTATED_LOG_FILE), readFileIfPresent(LOG_FILE)]);

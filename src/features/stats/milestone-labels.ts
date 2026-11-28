@@ -12,9 +12,9 @@ export const MILESTONE_THRESHOLD_KEY: Record<MilestoneCategory, string> = {
   series: "stats.milestones.seriesThreshold",
 };
 
-// Gives each milestone category its own badge identity — every threshold
-// within a category previously rendered the exact same generic trophy/lock
-// glyph, telling "10 movies" and "500 episodes" apart only by their text.
+// Gives each milestone category its own badge identity, so "10 movies" and
+// "500 episodes" aren't told apart only by their text under one generic
+// trophy/lock glyph.
 export const MILESTONE_CATEGORY_ICON: Record<MilestoneCategory, LucideIcon> = {
   episodes: ListVideo,
   movies: Clapperboard,

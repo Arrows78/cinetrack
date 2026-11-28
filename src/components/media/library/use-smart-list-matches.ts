@@ -51,10 +51,9 @@ function toMediaGridItem(
  * stored/cached list of matching ids, so a title that starts matching next
  * week (a status change, a new rating, a newly-cached availability
  * snapshot) shows up here without anyone editing the smart list. Reuses the
- * exact same library/tracked-series/preferences data LibraryExplorer's own
- * manual filters already load.
+ * same tracked-series/preferences queries LibraryExplorer already loads.
  *
- * Lives in components/media/ rather than features/library/ — the library
+ * Lives in components/media/ rather than a feature — the smart-lists
  * feature owns smart lists themselves (CRUD, see use-smart-lists.ts), but
  * *evaluating* one composes library + progress + availability + media data
  * at once, and no single one of those features may depend on the others

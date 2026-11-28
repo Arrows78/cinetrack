@@ -160,16 +160,6 @@ function listOnlyEntries(
     }));
 }
 
-/**
- * The client-side filter/sort pass LibraryExplorer applies once its data is
- * in hand — extracted as a pure function (no hooks, no React) so it's
- * directly unit-testable, separately from the query wiring in
- * use-library-explorer.ts. Combines two sources: `libraryItems` (has
- * status/rating/progress) and, when a custom list is selected,
- * `listItems` — that list's own rows, including ones never added to the
- * library at all (custom_list_items has no dependency on library_items; see
- * src-tauri/src/lists/custom/), which render with no status/rating/progress.
- */
 const searchMatcher = (search: string) => {
   const normalizedSearch = search.trim().toLowerCase();
   return (text: string) => (normalizedSearch ? text.toLowerCase().includes(normalizedSearch) : true);
@@ -190,6 +180,16 @@ export function listOnlyLibraryItems(
   return sortEntries(listOnlyEntries(libraryKeys, listItems, criteria, searchMatcher(criteria.search)), criteria.sort);
 }
 
+/**
+ * The client-side filter/sort pass LibraryExplorer applies once its data is
+ * in hand — extracted as a pure function (no hooks, no React) so it's
+ * directly unit-testable, separately from the query wiring in
+ * use-library-explorer.ts. Combines two sources: `libraryItems` (has
+ * status/rating/progress) and `listItems` — the custom-list rows in
+ * scope (see listOnlyEntries), including ones never added to the library at
+ * all (custom_list_items has no dependency on library_items; see
+ * src-tauri/src/lists/custom/), which render with no status/rating/progress.
+ */
 export function filterAndSortLibrary(
   libraryItems: LibraryItem[],
   listItems: CustomListItem[],
@@ -210,7 +210,7 @@ export function filterAndSortLibrary(
   const libraryByKey = new Map(libraryItems.map((item) => [mediaKey(item.mediaType, item.mediaId), item]));
   const matchesSearch = searchMatcher(search);
   // Library items can also be found by their private notes or tags, not just
-  // the title — a "liste seule" item (CustomListItem) has neither, so it
+  // the title — a list-only item (CustomListItem) has neither, so it
   // only ever matches on title (see matchesSearch(li.title) below).
   const matchesLibrarySearch = (item: LibraryItem) =>
     matchesSearch([item.title, item.notes ?? "", ...item.tags].join(" "));

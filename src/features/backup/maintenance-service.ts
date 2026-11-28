@@ -32,10 +32,6 @@ const PRE_RESTORE_FILE = "backups/pre-restore.json";
 // fallback so upgrading doesn't orphan an existing automatic backup until
 // the next one happens to be created under the new naming scheme.
 const LEGACY_BACKUP_FILE = "backups/latest.json";
-// Just a status flag (no personal data) — not the same category of thing
-// removed from localStorage elsewhere in this app. Lets Settings show
-// "last backup failed" even when an older successful backup still exists
-// on disk, which getAutomaticBackupInfo()'s date alone can't distinguish.
 
 // Embeds the backup's own exportedAt in the filename (colons/dots swapped
 // for dashes — Windows rejects `:` in filenames) so plain alphabetical
@@ -51,8 +47,7 @@ const autoBackupFileName = (exportedAt: string) =>
 // scope (capabilities/default.json) is a static `$APPDATA/**`-shaped
 // allow-list and can't safely pre-allow-list an arbitrary, user-chosen
 // absolute path — a plain Rust command isn't subject to that scoping. When
-// unset (the default for everyone who never touches this setting), behavior
-// is unchanged from before this preference existed.
+// unset (the default), everything stays under `$APPDATA` via the plugin.
 async function customBackupDirectory(): Promise<string | null> {
   // Folder picking is not available on Tauri mobile, and a desktop custom
   // path can arrive here after importing/restoring a portable backup. Never try to reuse that
@@ -64,7 +59,7 @@ async function customBackupDirectory(): Promise<string | null> {
 }
 
 // "off" is represented as `null` (never due) rather than `Infinity` so a
-// naive `Date.now() - last < intervalFor(...)` comparison can't silently
+// naive `Date.now() - last < intervalForFrequency(...)` comparison can't silently
 // evaluate to true through floating-point weirdness.
 function intervalForFrequency(frequency: UserPreferences["backupFrequency"]): number | null {
   switch (frequency) {

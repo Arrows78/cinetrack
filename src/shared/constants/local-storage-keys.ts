@@ -7,7 +7,7 @@
 /** User-selected UI language. */
 export const LANGUAGE_STORAGE_KEY = "cinetrack.language";
 
-/** Supabase auth session (persisted by Supabase client). */
+/** Former Supabase Auth session slot — nothing reads or writes it since identity moved to Clerk. */
 export const AUTH_SESSION_STORAGE_KEY = "cinetrack.auth.session";
 
 /** Legacy react-query persister slot (no longer written, kept for cleanup). */
@@ -28,7 +28,12 @@ export const IMAGE_CACHE_META_KEY = "cinetrack.image-cache.meta.v1";
 /** ISO timestamp of the last successful automatic backup. */
 export const LAST_AUTO_BACKUP_KEY = "cinetrack.last-auto-backup";
 
-/** Flag set when the last automatic backup attempt failed. */
+/**
+ * Flag set when the last automatic backup attempt failed. Just a status flag
+ * (no personal data). Lets Settings show "last backup failed" even when an
+ * older successful backup still exists on disk, which the backup date alone
+ * can't distinguish.
+ */
 export const LAST_AUTO_BACKUP_FAILED_KEY = "cinetrack.last-auto-backup-failed";
 
 /** Recent device-local cloud sync runs for one profile. */

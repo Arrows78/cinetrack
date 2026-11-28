@@ -41,8 +41,8 @@ pub struct ViewingEvent {
     pub episode_id: Option<i64>,
     pub season_number: Option<i64>,
     pub episode_number: Option<i64>,
-    /// Only ever populated by backup.rs's export (a plain `SELECT *`, which
-    /// picks up the column for free) — `list_viewing_events_since_impl`
+    /// Only ever populated by the backup export (backup/export.rs's plain
+    /// `SELECT *`, which picks up the column for free) — `list_viewing_events_since_impl`
     /// below never selects it, since nothing consuming *that* endpoint
     /// (stats/wrapped aggregation) needs it. `#[serde(default)]` so
     /// importing a pre-this-field backup (no `note` key at all in its JSON)
@@ -53,7 +53,7 @@ pub struct ViewingEvent {
     /// The event's place in the order events were logged in
     /// (`viewing_events.insert_seq`) — what decides which event is the
     /// latest of a title, whatever the dates say. Only ever populated by
-    /// backup.rs's export, so a restore can replay the events in that order;
+    /// the backup export (backup/export.rs), so a restore can replay the events in that order;
     /// the stats endpoints leave it `None`. `#[serde(default)]` so a backup
     /// from before this field existed deserializes as `None` (those events
     /// are then replayed by date, as they were read then).
@@ -183,8 +183,8 @@ pub(in crate::stats) async fn list_on_this_day_events_impl(
 
 /// A single title's own viewing history, notes included — deliberately a
 /// separate type from `ViewingEvent` above rather than that struct plus a
-/// `note` field: `ViewingEvent` is also constructed by backup.rs's
-/// export/import round trip (see `ViewingEvent { .. }` there), and giving it
+/// `note` field: `ViewingEvent` is also constructed by the backup
+/// export/import round trip (backup/export.rs, backup/import.rs) (see `ViewingEvent { .. }` there), and giving it
 /// a new required field would force edits to that unrelated, actively
 /// changing file for a column those code paths never need to touch (a
 /// backup round-trips `note` fine as-is, via `SELECT *`/`INSERT ... note`

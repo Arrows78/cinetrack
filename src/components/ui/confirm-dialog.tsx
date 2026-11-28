@@ -21,7 +21,7 @@ export interface ConfirmDialogProps {
  * Generic destructive-action confirmation modal. Every irreversible action
  * in the app (deleting a list, removing a library entry, overwriting data
  * on backup import, ...) should route through this rather than firing on
- * click — see the audit that flagged the app had none of these anywhere.
+ * click: an accidental click must never be enough to lose data.
  */
 export function ConfirmDialog({
   open,

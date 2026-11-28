@@ -22,8 +22,7 @@ import { isTauriApp } from "@/shared/lib/platform";
 // local-only mode working: when Clerk isn't configured at all (no
 // VITE_CLERK_PUBLISHABLE_KEY), every hook below this provider (useSignIn,
 // useSession, ...) just reports "not loaded" forever instead of throwing —
-// AuthProvider already gates every real action on authConfig.configured,
-// exactly like it did for a missing Supabase config before this migration.
+// AuthProvider already gates every real action on authConfig.configured.
 export function ClerkAppProvider({ children }: PropsWithChildren) {
   const nativeWebview = isTauriApp();
 

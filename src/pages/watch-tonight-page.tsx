@@ -67,13 +67,6 @@ function ViewDetailsButton({ media }: { media: Movie | Series }) {
   );
 }
 
-// Featuring one large pick (instead of an equal-weight grid) is the point of
-// a "decide for me" feature — MediaDetailsHero renders everything else a
-// hero pick needs (backdrop, title, genres) via its `actions` slot. Overview
-// isn't one of them (MediaDetailsHero dropped it — see movie/series detail
-// pages, which have their own separate Overview panel instead): this is the
-// one surface with no such panel to fall back on, so it renders its own
-// copy directly, in the same style detail pages use for theirs.
 function WatchTonightReasonBadge({ reason }: { reason: WatchTonightReason | null }) {
   const { t } = useTranslation();
   if (!reason) return null;
@@ -88,6 +81,13 @@ function WatchTonightReasonBadge({ reason }: { reason: WatchTonightReason | null
   );
 }
 
+// Featuring one large pick (instead of an equal-weight grid) is the point of
+// a "decide for me" feature — MediaDetailsHero renders everything else a
+// hero pick needs (backdrop, title, genres), with the pick's buttons in its
+// `actions` slot. Overview isn't one of them (movie/series detail pages have
+// their own separate Overview panel instead): this is the
+// one surface with no such panel to fall back on, so it renders its own
+// copy directly, in the same style detail pages use for theirs.
 function WatchTonightHeroPick({ media, onDismissed }: { media: WatchTonightMedia; onDismissed: () => void }) {
   const { t } = useTranslation();
   return (
@@ -239,10 +239,9 @@ export function WatchTonightPage() {
         ? selectedProviderLabels[0]
         : t("watchTonight.platformsSelectedCount", { count: selectedProviderLabels.length });
 
-  // Only the two filters with an actual "no-op" value get a chip: genre and
-  // provider are both already unselected by an empty string, but duration
-  // defaults to 120 (a real, active filter) and country to "all countries" —
-  // both need their own default check instead.
+  // Genre, provider and country each read as unset when empty, so their
+  // chips only appear once one is picked; duration is the odd one out, since
+  // its 120 default is itself a real, active filter (see its chip below).
   const chips: ActiveFilterChip[] = [
     selectedGenre
       ? {

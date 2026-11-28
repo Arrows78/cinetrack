@@ -56,6 +56,9 @@ type TimelineRow =
   | { kind: "header"; key: string; label: string }
   | { kind: "entry"; key: string; item: ViewingHistoryItem; isLastOfDay: boolean };
 
+// Stable while tracked series load, so the progress counts aren't rebuilt every render.
+const EMPTY_TRACKED_SERIES: never[] = [];
+
 /**
  * Flattens already-newest-first entries into a single row list carrying its
  * own day-header rows — a plain (non-grouped) Virtuoso then just renders
@@ -65,9 +68,6 @@ type TimelineRow =
  * full groupBy+re-sort) is correct only because the feed is already ordered
  * by timestamp descending, so same-day rows are always adjacent.
  */
-// Stable while tracked series load, so the progress counts aren't rebuilt every render.
-const EMPTY_TRACKED_SERIES: never[] = [];
-
 function buildTimelineRows(items: ViewingHistoryItem[], t: TFunction, locale: Locale): TimelineRow[] {
   const rows: TimelineRow[] = [];
   let currentDayKey: string | null = null;
@@ -204,11 +204,11 @@ const LIBRARY_UPDATE_FIELD_LABEL_KEYS: Record<string, string> = {
 };
 
 /**
- * "Library updated" alone never said what changed (see
- * library/repository.rs's upsert_impl, which now logs the changed field
- * names — and the new status, when that's one of them — as metadata rather
- * than nothing at all). Falls back to the plain generic label for any
- * legacy entry recorded before this metadata existed.
+ * "Library updated" alone never says what changed, so this reads the
+ * changed field names — and the new status, when that's one of them — that
+ * src-tauri/src/library/repository.rs's upsert_impl logs as metadata. Falls
+ * back to the plain generic label for any legacy entry recorded before that
+ * metadata existed.
  */
 function describeLibraryUpdate(item: ViewingHistoryItem, t: TFunction) {
   if (item.action !== "library:update") return null;

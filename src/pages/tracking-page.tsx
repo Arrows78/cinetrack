@@ -12,9 +12,9 @@ export function TrackingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate({ from: "/tracking" });
   // Typed against trackingRoute's own validateSearch (router-config.tsx) —
-  // the /movies and /series "Upcoming" tab embeds TrackingList too, but
-  // those don't own this route and keep their own local state instead (see
-  // TrackingList's own scopeFilter/typeFilter/sort prop comments).
+  // an embed of TrackingList that doesn't own this route would keep its own
+  // local state instead (see TrackingList's scopeFilter/typeFilter/sort prop
+  // comments).
   const routeSearch = useRouteSearch({ from: "/tracking" });
   const scopeFilter = routeSearch.scope ?? "mine";
   const typeFilter = routeSearch.type ?? "all";

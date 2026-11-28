@@ -120,16 +120,12 @@ function AvailabilityRowBody({ entry }: { entry: TrackingEntry }) {
 }
 
 /**
- * Shared release/episode/availability row, used by TrackingList (the full
- * /tracking page and the /movies·/series "Upcoming" tab), WeeklyAgendaSection
- * and AvailableNowSection (the Today Hub's dashboard rails). Was three
- * near-identical components before this — same icon+title+subtitle markup,
- * copy-pasted with small drifts (padding, whether the episode title showed
- * up alongside its code). A standalone /upcoming page and UpcomingEntryRow
- * used to duplicate this same data for a countdown/New/Aired glance view —
- * that capability now lives here instead, behind showAiredStatus, so
- * TrackingList (and by extension the /movies·/series "Upcoming" tab) gets it
- * for free rather than maintaining a second, near-identical page.
+ * Shared release/episode/availability row, used by TrackingList (the
+ * /tracking page), WeeklyAgendaSection and AvailableNowSection (the Today
+ * Hub's dashboard rails) — one component rather than near-identical copies
+ * that drift apart (padding, whether the episode title shows up alongside
+ * its code). The countdown/New/Aired glance view lives here too, behind
+ * showAiredStatus, rather than in a second, near-identical page.
  *
  * Each branch below keeps its own Link a matched `to`/`params`/`search`
  * literal (rather than one Link with a conditional `to`) — same convention
@@ -147,7 +143,7 @@ export function TrackingEntryRow({
   entry: TrackingEntry;
   /** TrackingList's own "mine" vs "discovery" filter — the dashboard rails never mix scopes, so they never need this. */
   showScopeBadge?: boolean;
-  /** WeeklyAgendaSection's flat (not grouped-by-date) list needs the countdown inline; TrackingList already groups its dated entries under a date heading, so it'd be redundant there. */
+  /** For flat (not grouped-by-date) lists — WeeklyAgendaSection and TrackingList's title sort — which have no date heading to carry the countdown. */
   showCountdown?: boolean;
   /**
    * TrackingList only: once an entry's date is in the past, swap its
@@ -161,9 +157,8 @@ export function TrackingEntryRow({
   // the full series page with the season pre-expanded (a search param) so
   // there's a way back to the rest of the show — see seriesDetailRoute's
   // own `season` search param comment in router-config.tsx. The standalone
-  // /tracking page (and the /movies·/series "Upcoming" tab) instead opens
-  // the isolated season page directly, since the user is already
-  // deliberately browsing a full list there.
+  // /tracking page instead opens the isolated season page directly, since
+  // the user is already deliberately browsing a full list there.
   dashboardRail?: boolean;
 }): ReactNode {
   if (entry.type === "availability") {

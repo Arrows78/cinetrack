@@ -53,8 +53,8 @@ const languageTag = (language: "en" | "fr") => (language === "fr" ? "fr-FR" : "e
 
 // TMDB's discover `with_watch_providers` param already accepts a
 // pipe-separated list of ids for an OR filter — a single id is passed
-// through unchanged (exactly as before this param supported an array at
-// all), only a multi-id array gets joined into that pipe-separated string.
+// through unchanged, only a multi-id array gets joined into that
+// pipe-separated string.
 function watchProviderParam(provider?: number | number[]): number | string | undefined {
   if (provider === undefined || !Array.isArray(provider)) return provider;
   return provider.length ? provider.join("|") : undefined;
@@ -97,7 +97,7 @@ export class TmdbMediaProvider implements MediaProvider {
     };
     const sections = Object.keys(requests) as HomeFeedSection[];
     // allSettled, not all: one failing rail (a rate-limited call, a bad
-    // response) used to blank the whole home page. Only when every rail
+    // response) must not blank the whole home page. Only when every rail
     // fails is the feed itself an error.
     const settled = await Promise.allSettled(sections.map((section) => requests[section]));
     const failedSections = sections.filter((_, index) => settled[index]!.status === "rejected");

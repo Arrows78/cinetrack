@@ -9,7 +9,7 @@ import type { MediaType } from "@/types/media";
 
 // A title's watch diary: every past watch that got a note attached at the
 // moment it was marked watched, most recent first (list_viewing_events_for_media
-// already orders it that way — see stats.rs). Entries with no note are
+// already orders it that way — see src-tauri/src/stats/queries/viewing_events.rs). Entries with no note are
 // skipped rather than shown blank; an "unwatched" rollback event never
 // carries a note (see toggle_movie_seen_with_note_impl/
 // apply_episodes_and_log_impl), so filtering to `eventType === "watched"`

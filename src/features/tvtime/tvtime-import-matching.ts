@@ -70,13 +70,11 @@ const NO_MATCH: MatchResult = { match: null, ambiguous: false };
 // A single title-matching candidate is auto-accepted even without a year to
 // confirm it (there's nothing to be ambiguous *between*). Several
 // same-titled candidates with no year in the export to pick among them
-// (e.g. a remake, a regional franchise reuse of the same title) used to
-// fall back to `titled[0]` — TMDB's own popularity-sorted order, not an
-// actual match confidence signal — and get auto-imported anyway, flagged
-// `ambiguous` only for a post-import summary line nobody had to act on.
-// That's exactly the "confident-looking but not actually confirmed" import
-// this function's own contract says not to produce. Returning `match: null`
-// here instead routes it through the same unmatched/retryable path a
+// (e.g. a remake, a regional franchise reuse of the same title) are not
+// resolved by falling back to `titled[0]` — TMDB's own popularity-sorted
+// order, not an actual match confidence signal — since that's exactly the
+// "confident-looking but not actually confirmed" import this function's own
+// contract says not to produce. Returning `match: null` routes it through the same unmatched/retryable path a
 // title TMDB has nothing for already goes through — no new UI needed, see
 // tvtime-unmatched-resolver.tsx.
 export const pickBestMatch = (results: MediaSummary[], title: string, year: number | null): MatchResult => {

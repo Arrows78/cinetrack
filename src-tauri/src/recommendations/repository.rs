@@ -22,9 +22,9 @@ pub(super) async fn list_impl(
 /// Idempotent: dismissing an already-dismissed title is a no-op rather than
 /// a second insert (one statement, `ON CONFLICT DO NOTHING` on the UNIQUE
 /// index over (profile_id, media_id, media_type), so two concurrent calls
-/// cannot both pass a separate existence check and have one fail) — same idempotent-mutation shape the
-/// audit's data-integrity findings require elsewhere (see
-/// apply_episodes_and_log_impl's own doc comment).
+/// cannot both pass a separate existence check and have one fail) — the
+/// same idempotent-mutation shape CLAUDE.md's "Data integrity" section
+/// requires elsewhere (see apply_episodes_and_log_impl's own doc comment).
 pub(super) async fn dismiss_impl(
     pool: &SqlitePool,
     profile_id: &str,

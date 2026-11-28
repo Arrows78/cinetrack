@@ -24,8 +24,8 @@ let clientPromise: Promise<SupabaseClient | null> | null = null;
 // `session.getToken()` is called with no `{ template }` argument: Clerk's
 // native Supabase integration (activated in the Clerk Dashboard) already
 // stamps the session token's `role` claim as `authenticated` and Supabase
-// reads the `sub` claim directly via `requesting_user_id()` — the old
-// JWT-template method was deprecated April 2025 and needed here.
+// reads the `sub` claim directly via `requesting_user_id()` — Clerk's
+// deprecated JWT-template method isn't needed.
 function accessToken(): Promise<string | null> {
   const clerk = getClerkInstance();
   const session = clerk?.session;
@@ -35,9 +35,8 @@ function accessToken(): Promise<string | null> {
   return session.getToken();
 }
 
-// Dynamically imported for the same reason getAuthClient() used to be
-// (see auth-client.ts's git history): a build with sync/community
-// unconfigured should never have to fetch @supabase/supabase-js at all.
+// Dynamically imported so a build with sync/community unconfigured never
+// has to fetch @supabase/supabase-js at all.
 export function getDataClient(): Promise<SupabaseClient | null> {
   if (!dataClientConfig.configured || !supabaseUrl || !supabasePublishableKey) {
     return Promise.resolve(null);

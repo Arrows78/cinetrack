@@ -24,8 +24,9 @@ const MAX_ENTRIES = 3;
 /**
  * One representative event per distinct past year present in `events`
  * (already filtered/ordered most-recent-year-first by the backend — see
- * list_on_this_day_events in src-tauri/src/commands/stats.rs). When a year
- * has more than one match (e.g. a movie and an episode watched the same
+ * list_on_this_day_events_impl in
+ * src-tauri/src/stats/queries/viewing_events.rs). When a year has more than
+ * one match (e.g. a movie and an episode watched the same
  * day), the first one encountered wins — an arbitrary but stable pick,
  * matching the "keep it simple" scope of this v1 card.
  */
@@ -109,7 +110,7 @@ function todayKey(): string {
 /**
  * Discoverability counterpart to OnThisDaySection: while the preference is
  * off, this is the only Home-page hint that the feature exists at all (it's
- * otherwise a single toggle among many in Settings — see settings-page.tsx).
+ * otherwise a single toggle among many in Settings — see appearance-card.tsx).
  * Only shows up when there's an actual match for today, same "no noise on an
  * ordinary day" rule as the real card, and can be dismissed for the day
  * (see ON_THIS_DAY_INVITE_DISMISSED_KEY) without disabling the underlying

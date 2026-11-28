@@ -20,10 +20,9 @@ export type {
 } from "@/features/tvtime/tvtime-import-commands";
 
 // The batch upsert/rollup logic (reusing the same Rust code as the
-// interactive progress toggles) now lives in Rust (see
+// interactive progress toggles) lives in Rust (see
 // src-tauri/src/integrations/tvtime/) — this repository is a thin invoke()
-// wrapper. Active-profile resolution moved there too, so callers no longer
-// pass a profile explicitly.
+// wrapper. Rust also resolves the active profile, so callers don't pass one.
 export const tvTimeImportRepository = {
   // Returns the ids of the episodes this call actually inserted —
   // already-watched ones are silently excluded (idempotent re-import), so

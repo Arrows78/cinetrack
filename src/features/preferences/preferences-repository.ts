@@ -22,8 +22,8 @@ export const preferencesRepository = {
   },
 
   // The only legitimate way to switch activeProfileId — Rust rejects it via
-  // the generic updatePreference above. See set_active_profile_impl's own
-  // doc comment (src-tauri/src/preferences/) for what
+  // the generic updatePreference above. See PreferencesService::set_active_profile's
+  // doc comment (src-tauri/src/preferences/service.rs) for what
   // supabaseUserId does and doesn't prove.
   async setActiveProfile(
     profileId: string,

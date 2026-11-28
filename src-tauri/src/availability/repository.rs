@@ -214,7 +214,7 @@ pub(super) async fn get_snapshot_impl(
 // Not profile-scoped: `availability_snapshots` is a global TTL cache keyed
 // by (media_id, media_type, region) shared across every local profile (see
 // database::PROFILE_SCOPED_TABLES's own doc comment). Ordered/limited the
-// same way library.rs's `list_impl` bounds `library_items` — a defensive
+// same way `library::queries::list_impl` bounds `library_items` — a defensive
 // cap against pathological growth, not a real pagination contract, so this
 // stays at the same magnitude as `library::queries::LIST_SAFETY_LIMIT`
 // rather than a number tuned for "typical" usage.

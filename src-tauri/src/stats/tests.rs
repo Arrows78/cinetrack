@@ -770,7 +770,7 @@ async fn yearly_activity_is_scoped_to_the_active_profile() {
 // The `#[tauri::command]` wrappers below only add profile resolution on
 // top of the `_impl` functions already thoroughly exercised above, so a
 // single happy-path call through a real `tauri::test::mock_app()` state
-// handle is enough per wrapper — see profiles.rs's
+// handle is enough per wrapper — see profiles/commands.rs's
 // `list_profiles_command_returns_the_default_profile` for the pattern.
 
 #[tokio::test]

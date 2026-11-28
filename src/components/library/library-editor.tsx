@@ -74,9 +74,9 @@ export function LibraryEditor({ media }: { media: MediaSummary }) {
     setRewatchCount(0);
   }
 
-  // Saving always sends all 5 fields (see save() below), and upsert_impl on
-  // the Rust side merges them in as the new source of truth — never a
-  // partial patch. Rendering the editable form (and its Save button) before
+  // Saving sends every form field (see save() below; status aside while
+  // "Automatic"), and upsert_impl on the Rust side takes them as the new
+  // source of truth. Rendering the editable form (and its Save button) before
   // we actually know the existing state — still loading, or the fetch
   // failed — would let a click overwrite a real "watching, 8/10, tagged"
   // entry with these blank defaults. Block on both states instead of just

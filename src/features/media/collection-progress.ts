@@ -13,9 +13,10 @@ export interface CollectionProgress {
   entries: CollectionProgressEntry[];
 }
 
-// "watched" mirrors every other rail in this codebase (pickBestSeed,
-// filterAvailableItems, …): a library item's own `status === "completed"`
-// is the source of truth, kept in sync with the separate movie_seen table
+// "watched" mirrors every other rail in this codebase (the best
+// recommendation seed, filterAvailableItems, …): a library item's own
+// `status === "completed"` is the source of truth, kept in sync with the
+// separate seen_movies table
 // by the status rules (docs/library-status.md) rather
 // than re-querying is_movie_seen per collection part, which would be one
 // invoke() per movie in the franchise just to render this section.

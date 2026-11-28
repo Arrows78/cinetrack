@@ -63,7 +63,7 @@ mod tests {
     // `list_history` only adds the `Option` defaulting/zip on top of
     // `list_history_impl`, already thoroughly exercised in repository.rs —
     // cover it through a real `tauri::test::mock_app()` state handle, see
-    // profiles.rs's `list_profiles_command_returns_the_default_profile` for
+    // profiles/commands.rs's `list_profiles_command_returns_the_default_profile` for
     // the pattern.
 
     #[tokio::test]

@@ -4,12 +4,11 @@ import { logger } from "@/shared/lib/logger";
 import type { MediaSummary } from "@/types/media";
 
 // Shared by the grid card's bookmark icon and the detail-page button — same
-// toggle, same fallback when the quick removal is blocked. Removing a title
-// with real progress (anything past the default "planned" status) used to
-// be a dead end: a toast saying "can't remove it here" with no way to
-// actually finish the job short of navigating to the title's own page and
-// finding LibraryEditor's separate Remove button. This offers the same
-// confirmed removal right where the user already is instead.
+// toggle, same fallback when the quick removal is blocked. A title with real
+// progress (anything past the default "planned" status) can't be quick-
+// removed; rather than a dead-end "can't remove it here" toast that sends
+// the user to LibraryEditor's separate Remove button on the title's own
+// page, this offers the same confirmed removal right where they already are.
 export function useAddToLibraryToggle(media: MediaSummary, options?: { enabled?: boolean }) {
   const { data: isInLibrary } = useIsInLibrary(media.id, media.mediaType, { enabled: options?.enabled ?? true });
   const { addPlanned, removeIfPlanned, forceRemove, isSaving } = useLibraryQuickToggle();

@@ -217,9 +217,8 @@ export function TrackingList({
   const [localSort, setLocalSort] = useState<SortOption>("date");
   const [localPlatformFilter, setLocalPlatformFilter] = useState<PlatformFilter>("all");
   // Display mode for the dated (release/episode) results, not URL-persisted —
-  // unlike scope/type/sort/platform, it doesn't change what's tracked, so an
-  // embed (e.g. the movies/series "Upcoming" tab) doesn't need a controlled
-  // variant either.
+  // unlike scope/type/sort/platform, it doesn't change what's tracked, so it
+  // has no controlled variant either.
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [pendingRemoval, setPendingRemoval] = useState<TrackingEntry | null>(null);
   const [confirmingPurge, setConfirmingPurge] = useState(false);

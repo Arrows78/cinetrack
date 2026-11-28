@@ -18,13 +18,11 @@ use crate::library::{
 use crate::models::MediaType;
 use crate::stats::{NewViewingEvent, ViewingEventType, insert_viewing_event};
 
-/// Thin wrapper over `toggle_movie_seen_with_note_impl` for callers (the
-/// existing test suite below, mainly) that never attach a per-watch note —
-/// mirrors `apply_episodes_impl`'s relationship to
-/// `apply_episodes_and_log_impl` just below. `#[cfg(test)]` because, unlike
-/// `apply_episodes_impl` (also used by tvtime's importer), nothing outside
-/// this file's own tests calls it anymore now that the `toggle_movie_seen`
-/// command calls `toggle_movie_seen_with_note_impl` directly.
+/// Thin wrapper over `toggle_movie_seen_with_note_impl` for the test suite,
+/// which never attaches a per-watch note — mirrors `apply_episodes_impl`'s
+/// relationship to `apply_episodes_and_log_impl` below. `#[cfg(test)]`
+/// because the `toggle_movie_seen` command calls
+/// `toggle_movie_seen_with_note_impl` directly.
 #[cfg(test)]
 pub(crate) async fn toggle_movie_seen_impl(
     pool: &SqlitePool,
@@ -301,19 +299,20 @@ pub(crate) async fn rewatch_movie_impl(
     Ok(())
 }
 
-/// What history entry (if any) to log alongside an episode/season/series
-/// toggle — supplied by the caller since only it knows which of the three
-/// interactive actions this is; `apply_episodes_and_log_impl` fills in
-/// media_id/title/metadata and writes it in the same transaction as the
-/// toggle itself, so a crash between the two can no longer happen.
 /// Applies a watched/unwatched change to a set of episodes: writes only the
 /// episodes whose state actually changes, records a matching viewing_events
 /// row for each, refreshes the tracked_series rollup
 /// (`total_episodes` = TMDB's count, 0 when unknown), and — when
 /// `history` is given and at least one episode changed — logs that history
 /// entry in the same transaction. Returns the number of episodes that
-/// changed. `pub(crate)` so tvtime's importer can reuse the same
-/// upsert/rollup logic (passing `history: None`, since it logs nothing).
+/// changed.
+///
+/// `history` (an `EpisodeHistoryInput`) is supplied by the caller since only
+/// it knows which of the three interactive actions (episode/season/series)
+/// this is; this fills in media_id/title/metadata and writes it in the same
+/// transaction as the toggle itself, so a crash cannot separate the two.
+/// tvtime's importer reuses the same upsert/rollup logic through
+/// `apply_episodes_outcome_impl`, passing `history: None`.
 ///
 /// `note` is written once, at log time, onto every changed episode's
 /// viewing_events row (never onto an "unwatched" one — see
@@ -375,7 +374,7 @@ pub(crate) async fn apply_episodes_outcome_impl(
         }
     }
     // BEGIN IMMEDIATE up front, before reading which episodes are already
-    // watched, for the same reason toggle_movie_seen_impl does: a plain
+    // watched, for the same reason toggle_movie_seen_with_note_impl does: a plain
     // pool.begin() (deferred) or a read taken outside any transaction lets
     // two concurrent calls each see their own "not yet watched" snapshot
     // before either takes the write lock, so both would insert their own
@@ -616,23 +615,17 @@ pub(crate) async fn apply_episodes_impl(
     .await
 }
 
-// tracked_series.status/total_episodes are caches, written only as a side
-// effect of toggling an episode (see apply_episodes_and_log_impl's
-// COALESCE/MAX upsert above) — a show nobody re-toggles after it airs its
-// finale (status) or after TMDB announces more episodes (total_episodes,
-// which that upsert only ever ratchets up, on the assumption a smaller
-// value there is an incomplete toggle-time snapshot, not a correction)
-// keeps whatever it had at the last toggle, which is why the progress-bar
-// color and the card's episode count can both look "wrong" next to what the
-// series' own detail page shows. That page always has TMDB's current
-// status and announced episode count in hand (a fresh fetch, not cached
-// locally), so it opportunistically writes both back here — a no-op if the
-// series isn't tracked yet, or if neither value actually changed.
-// The Today Hub also calls it, with a lower-bound total, for a show it just
-// found an aired unwatched episode for, so the cache doesn't wait on a visit.
-// total_episodes is a plain overwrite (not MAX) here: unlike a toggle's
-// snapshot, this comes from TMDB's full total, so a smaller value is a real
-// catalogue correction, not an aired-only progress denominator.
+// tracked_series.status/total_episodes are caches that a toggle only
+// refreshes as a side effect (see apply_episodes_and_log_impl's upsert
+// above) — a show nobody re-toggles after it airs its finale (status) or
+// after TMDB announces more episodes (total_episodes) would keep whatever
+// it had at the last toggle. The series' detail page and the Today Hub's
+// watch-next pass both have TMDB's current status and announced episode
+// count in hand (a fresh fetch, not cached locally), so they write both
+// back here — a no-op if the series isn't tracked yet, or if neither value
+// actually changed. A positive total replaces the cached one (it can move
+// down: a smaller TMDB total is a real catalogue correction), floored at
+// the watched count.
 pub(super) async fn refresh_tracked_series_status_impl(
     pool: &SqlitePool,
     profile_id: &str,

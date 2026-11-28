@@ -1617,10 +1617,10 @@ async fn refresh_never_stores_a_total_below_the_episodes_already_watched() {
 
 // --- tauri::command wrapper coverage -----------------------------
 //
-// The wrappers above (toggle_movie_seen, toggle_episodes_watched) and a
-// couple of the profile_scoped_command!-generated ones just resolve the
-// active profile and delegate straight to an already-tested `_impl`
-// function, so these are thin happy-path checks that the wrapper wiring
+// The command wrappers (toggle_movie_seen, toggle_episodes_watched,
+// list_tracked_series) just resolve the active profile and delegate
+// straight to an already-tested `_impl` function, so these are thin
+// happy-path checks that the wrapper wiring
 // itself (tauri::State extraction, profile resolution) works — not a
 // re-test of the underlying business logic.
 

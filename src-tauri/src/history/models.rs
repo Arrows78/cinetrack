@@ -5,11 +5,11 @@ use crate::error::ApiError;
 use crate::models::MediaType;
 
 // `LibraryAdd`/`LibraryRemove` deliberately keep the "watchlist:add"/
-// "watchlist:remove" wire strings (see migration 10 in migrations.rs):
+// "watchlist:remove" wire strings (see migrations/010-merge-watchlist-into-library.sql):
 // renaming the on-disk strings too would need a SQLite `CHECK`-constraint
 // table rebuild, for a purely cosmetic gain, and would risk any existing
 // user's already-stored `activity_log` rows. Only the Rust identifier
-// changed to reflect that these are now written by `library.rs`, not a
+// changed to reflect that these are now written by the `library` slice, not a
 // separate watchlist feature.
 /// Generates `src/generated/dto/HistoryAction.ts`, re-exported as
 /// `HistoryAction` from `src/types/media.ts`.

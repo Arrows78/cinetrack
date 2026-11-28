@@ -8,16 +8,17 @@ export { migrations } from "./canonical";
 // before it, in this exact sequence.
 //
 // IMPORTANT — version numbering: the canonical Rust migration with version 1
-// replaces what used to be 8 incremental migrations (see git commit
-// "refactor(db): squash migrations into a single clean schema"), squashed
-// while the app had no shipped users yet — `runMigrations` skips any
-// migration whose version is <= the database's current `PRAGMA user_version`
-// (see below), so a database created by that old 8-step sequence already
-// sits at user_version 8. The next migration added here MUST use `version: 9`
-// or higher, not `version: 2` — reusing an already-passed version number
-// would make it silently skip on any pre-squash install once this app ships
-// publicly. The version/name/statement list itself comes directly from the
-// production Rust source via canonical.ts; there is no parallel TS copy.
+// is a squash of 8 earlier incremental migrations (see git commit
+// "refactor(db): squash migrations into a single clean schema") —
+// `runMigrations` skips any migration whose version is <= the database's
+// current `PRAGMA user_version` (see below), so a database created by that
+// old 8-step sequence already sits at user_version 8. That's why the next
+// migration after 001 is 009: versions 2–8 must never be reused, and a new
+// migration always takes the number after the current highest — reusing an
+// already-passed version number would make it silently skip on any
+// pre-squash install. The version/name/statement list itself comes directly
+// from the production Rust source via canonical.ts; there is no parallel TS
+// copy.
 
 export async function runMigrations(db: Database): Promise<void> {
   const rows = await db.select<Array<{ user_version: number }>>("PRAGMA user_version");

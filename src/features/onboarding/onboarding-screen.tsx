@@ -14,8 +14,7 @@ interface OnboardingChoice {
   // Only the TV Time choice needs this today — it deep-links straight to
   // the TvTimeImportCard inside Settings' Data section (SETTINGS_DATA_ID)
   // instead of just landing on top of the page, since that's the whole
-  // point of surfacing it here rather than leaving it "noyé dans les
-  // Paramètres" per the audit that added this choice.
+  // point of surfacing it here rather than leaving it buried in Settings.
   hash?: string;
 }
 
@@ -23,9 +22,9 @@ interface OnboardingChoice {
 // profile: /settings#settings-data scrolls straight to the TV Time import
 // card, /search is the library's own existing empty-state CTA target, and
 // /watch-tonight's catalogue-discover fallback works with nothing planned
-// yet. This replaces a formerly generic "I'm importing my history" tile
-// that already only ever meant TV Time (its own description said so) but
-// buried that behind generic copy and a plain /settings landing.
+// yet. The import choice names TV Time explicitly (the only import source)
+// rather than a generic "I'm importing my history" tile landing on a plain
+// /settings.
 const CHOICES: OnboardingChoice[] = [
   {
     icon: Tv,

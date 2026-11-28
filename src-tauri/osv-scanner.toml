@@ -5,7 +5,7 @@
 # Most IDs below are "unmaintained crate" notices (no CVSS score, informational
 # only — RustSec's own site lists them under "informational: unmaintained", not
 # as an exploit) for the GTK3 bindings (atk/gdk/gtk/glib-adjacent macro crates)
-# that `tauri` v2.11.5 pulls in transitively for its Linux tray-icon backend.
+# that `tauri` v2 pulls in transitively for its Linux tray-icon backend.
 # They aren't reachable from this app's Cargo.toml — bumping past them means
 # waiting on Tauri's own migration to gtk4-rs, not something this repo can fix.
 # `cargo-audit` (see the cargo-audit CI job) already treats "unmaintained" as
@@ -111,7 +111,7 @@ reason = "glib — real CVE, but pinned to 0.18.5 by gtk 0.18.2 (tauri's Linux t
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0367"
 ignoreUntil = 2027-01-24
-reason = "zip pinned by tauri-plugin-updater (updater not configured) and a libsodium build-dependency; no patched version reachable"
+reason = "residual zip 8.6.0 is only a libsodium-sys-stable build dependency (the updater now resolves zip 9.0.5); no patched version reachable for it"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0368"
@@ -164,7 +164,6 @@ reason = "zvariant_derive unmaintained, transitive via zbus (Linux D-Bus plugins
 id = "GHSA-qwgh-2vcv-g2f7"
 ignoreUntil = 2027-01-24
 reason = "Legacy digest 0.10 needs block-buffer 0.10.4 (Stronghold/iota-crypto and other crates); only incompatible block-buffer 0.12.1 is patched; exploitation requires catching a crypto callback panic and reusing the buffer"
-
 
 # GitHub advisories published 2026-10-28/29 for zip. The updater path is
 # remediated by tauri-plugin-updater 2.14.1 + zip 9.0.5. These exceptions now
