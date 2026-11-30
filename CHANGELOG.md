@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/Arrows78/cinetrack/compare/v0.5.0...v0.6.0) (2026-11-30)
+
+
+### Features
+
+* **notifications:** schedule calendar reminders with the OS on mobile ([36ac4f3](https://github.com/Arrows78/cinetrack/commit/36ac4f3e020e5ea2d437f4638e0d76f8422703af))
+
+
+### Bug fixes
+
+* **ui:** stop iOS focus-zoom on fields, 44pt touch targets, detect mobile via plugin-os ([1b20aff](https://github.com/Arrows78/cinetrack/commit/1b20aff9c625d7d6dfe67045f871e6d0ae484a64))
+
 ## [0.5.0](https://github.com/Arrows78/cinetrack/compare/v0.4.1...v0.5.0) (2026-11-28)
 
 
