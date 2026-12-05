@@ -664,7 +664,14 @@ describe("CommandPalette", () => {
       openPalette();
 
       fireEvent.click(await screen.findByRole("option", { name: "Log a watch…" }));
-      fireEvent.change(await screen.findByLabelText("Watched on"), { target: { value: "2024-03-12" } });
+      fireEvent.click(await screen.findByRole("button", { name: /^Watched on/ }));
+      // Two months back from the open one is not reachable by clicking a day, so step to it.
+      const month = new Date();
+      const monthsBack = (month.getFullYear() - 2024) * 12 + month.getMonth() - 2;
+      for (let step = 0; step < monthsBack; step += 1) {
+        fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+      }
+      fireEvent.click(screen.getByRole("button", { name: /March 12th, 2024/ }));
       fireEvent.change(screen.getByLabelText("Your note"), { target: { value: "  At the cinema " } });
       fireEvent.click(screen.getByRole("button", { name: "Log watch" }));
 
