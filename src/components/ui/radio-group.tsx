@@ -1,5 +1,7 @@
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { LayoutGroup, motion } from "framer-motion";
 import { cn } from "@/shared/lib/cn";
+import { SPRING } from "@/shared/motion/tokens";
 
 export interface RadioGroupOption<TValue extends string> {
   value: TValue;
@@ -33,6 +35,8 @@ export function RadioGroup<TValue extends string>({
   className?: string;
 }) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  // One shared layout id per group, so the selection frame can glide from the old option to the new one.
+  const groupId = useId();
   const selectedIndex = options.findIndex((option) => option.value === value);
   const tabStopIndex = selectedIndex >= 0 ? selectedIndex : 0;
 
@@ -63,34 +67,44 @@ export function RadioGroup<TValue extends string>({
   };
 
   return (
-    <div role="radiogroup" aria-label={label} className={cn("grid gap-2", className)}>
-      {options.map((option, index) => {
-        const selected = option.value === value;
-        return (
-          <button
-            key={option.value}
-            ref={(node) => {
-              refs.current[index] = node;
-            }}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            tabIndex={index === tabStopIndex ? 0 : -1}
-            disabled={disabled}
-            onClick={() => onValueChange(option.value)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-            className={cn(
-              "cursor-pointer rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
-              selected ? "border-primary bg-primary/[0.06]" : "border-border hover:bg-foreground/[0.04]"
-            )}
-          >
-            <span className="block text-body-sm font-semibold">{option.label}</span>
-            {option.description ? (
-              <span className="mt-0.5 block text-caption text-muted-foreground">{option.description}</span>
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
+    <LayoutGroup id={groupId}>
+      <div role="radiogroup" aria-label={label} className={cn("grid gap-2", className)}>
+        {options.map((option, index) => {
+          const selected = option.value === value;
+          return (
+            <button
+              key={option.value}
+              ref={(node) => {
+                refs.current[index] = node;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              tabIndex={index === tabStopIndex ? 0 : -1}
+              disabled={disabled}
+              onClick={() => onValueChange(option.value)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+              className={cn(
+                "relative cursor-pointer rounded-2xl border border-border p-3 text-left transition-colors hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
+              )}
+            >
+              {/* The selection frame: one element that moves between options. */}
+              {selected ? (
+                <motion.span
+                  layoutId="radio-group-selection"
+                  transition={SPRING.snappy}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-px rounded-2xl border border-primary bg-primary/[0.06]"
+                />
+              ) : null}
+              <span className="relative block text-body-sm font-semibold">{option.label}</span>
+              {option.description ? (
+                <span className="relative mt-0.5 block text-caption text-muted-foreground">{option.description}</span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+    </LayoutGroup>
   );
 }

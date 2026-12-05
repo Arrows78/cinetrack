@@ -247,10 +247,11 @@ describe("StatsPage", () => {
 
     await screen.findByText("Stats");
 
-    expect(screen.getByText("8 days 8h")).toBeInTheDocument(); // 12000 minutes
-    expect(screen.getByText("3 days")).toBeInTheDocument(); // currentStreakDays
+    // The figures roll up from zero when the page opens, so wait for each to land.
+    expect(await screen.findByText("8 days 8h")).toBeInTheDocument(); // 12000 minutes
+    expect(await screen.findByText("3 days")).toBeInTheDocument(); // currentStreakDays
     expect(screen.getByText("—")).toBeInTheDocument(); // averageUserRating fallback (may match others too, checked below)
-    expect(screen.getByText("67%")).toBeInTheDocument(); // libraryCompletionPercent
+    expect(await screen.findByText("67%")).toBeInTheDocument(); // libraryCompletionPercent
   });
 
   it("groups movie/series counts and watch time under their own Films/Series sections", async () => {
@@ -260,8 +261,8 @@ describe("StatsPage", () => {
 
     expect(screen.getByText("Films")).toBeInTheDocument();
     expect(screen.getByText("Series")).toBeInTheDocument();
-    expect(screen.getByText("42")).toBeInTheDocument(); // moviesWatched
-    expect(screen.getByText("310")).toBeInTheDocument(); // episodesWatched
+    expect(await screen.findByText("42")).toBeInTheDocument(); // moviesWatched
+    expect(await screen.findByText("310")).toBeInTheDocument(); // episodesWatched
     // movieMinutesWatched/episodeMinutesWatched are both 6000 in makeStats()
     // (and wrapped.minutes also happens to be 6000), so "4 days 4h" appears
     // more than once on the page — asserting the label pairing (rather than
@@ -269,7 +270,7 @@ describe("StatsPage", () => {
     // section has its own watch-time card.
     expect(screen.getByText("Movie time")).toBeInTheDocument();
     expect(screen.getByText("Series time")).toBeInTheDocument();
-    expect(screen.getAllByText("4 days 4h").length).toBeGreaterThanOrEqual(2);
+    await waitFor(() => expect(screen.getAllByText("4 days 4h").length).toBeGreaterThanOrEqual(2));
 
     // The old merged "Movies vs. series" ratio bar is gone now that each
     // type has its own section above.

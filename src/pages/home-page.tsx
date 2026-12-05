@@ -66,11 +66,13 @@ function TrackingStatsTrio({
       <StatCard
         label={t("home.followedSeries")}
         value={trackedSeriesQuery.isError ? "—" : String(trackedSeriesQuery.data?.length ?? 0)}
+        rolling={trackedSeriesQuery.isError ? undefined : { value: trackedSeriesQuery.data?.length ?? 0 }}
         helper={t("home.trackedHelper")}
       />
       <StatCard
         label={t("library.statuses.planned")}
         value={libraryCountsQuery.isError ? "—" : String(libraryCountsQuery.data?.planned ?? 0)}
+        rolling={libraryCountsQuery.isError ? undefined : { value: libraryCountsQuery.data?.planned ?? 0 }}
         helper={t("home.plannedHelper")}
       />
       <StatCard

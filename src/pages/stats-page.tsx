@@ -40,7 +40,7 @@ import { PeopleStatsSection } from "@/components/stats/people-stats-section";
 import { WatchMilestonesSection } from "@/components/stats/watch-milestones-section";
 import { ExportPreviewDialog } from "@/components/stats/export-preview-dialog";
 import { SectionHeader } from "@/components/media/primitives/section-header";
-import { StatCard } from "@/components/media/primitives/stat-card";
+import { StatCard, type RollingValue } from "@/components/media/primitives/stat-card";
 import { RemoteErrorState } from "@/components/states/remote-error-state";
 import { StatsSkeleton } from "@/components/states/loading-skeletons";
 import { logger } from "@/shared/lib/logger";
@@ -82,6 +82,13 @@ function DeltaBadge({
     </span>
   );
 }
+
+// The Stats page's figures roll up from zero when it opens, then to each new value.
+const roll = (value: number, format?: (value: number) => string): RollingValue => ({
+  value,
+  format,
+  countUpOnMount: true,
+});
 
 // Stable across renders, so the backlog hook doesn't re-filter on every one while tracked series load.
 const EMPTY_TRACKED_SERIES: never[] = [];
@@ -203,14 +210,25 @@ export function StatsPage() {
   }
 
   const cards = [
-    { label: t("stats.timeWatched"), value: formatWatchDurationBreakdown(stats.data.minutesWatched), icon: Clock },
+    {
+      label: t("stats.timeWatched"),
+      value: formatWatchDurationBreakdown(stats.data.minutesWatched),
+      icon: Clock,
+      rolling: roll(stats.data.minutesWatched, formatWatchDurationBreakdown),
+    },
     {
       label: t("stats.currentStreak"),
       value: t("stats.streakDays", { count: stats.data.currentStreakDays }),
       icon: Flame,
+      rolling: roll(stats.data.currentStreakDays, (days) => t("stats.streakDays", { count: days })),
     },
     { label: t("stats.averageRating"), value: stats.data.averageUserRating?.toFixed(1) ?? "—", icon: Star },
-    { label: t("stats.libraryCompleted"), value: `${stats.data.libraryCompletionPercent}%`, icon: BarChart3 },
+    {
+      label: t("stats.libraryCompleted"),
+      value: `${stats.data.libraryCompletionPercent}%`,
+      icon: BarChart3,
+      rolling: roll(stats.data.libraryCompletionPercent, (percent) => `${percent}%`),
+    },
   ];
   const comparison = monthOverMonthComparison(stats.data.monthlyActivity);
   // keepPreviousData keeps the prior year's summary on screen while a newly
@@ -233,8 +251,8 @@ export function StatsPage() {
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 animate-in"
         style={{ animationDelay: `${staggerDelayMs(1)}ms` }}
       >
-        {cards.map(({ label, value, icon }) => (
-          <StatCard key={label} boxed icon={icon} label={label} value={String(value)} />
+        {cards.map(({ label, value, icon, rolling }) => (
+          <StatCard key={label} boxed icon={icon} label={label} value={String(value)} rolling={rolling} />
         ))}
       </section>
 
@@ -247,24 +265,38 @@ export function StatsPage() {
         <div>
           <SectionHeader title={t("stats.filmsSection")} size="sub" headingLevel={2} />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <StatCard boxed icon={Film} label={t("stats.moviesWatched")} value={String(stats.data.moviesWatched)} />
+            <StatCard
+              boxed
+              icon={Film}
+              label={t("stats.moviesWatched")}
+              value={String(stats.data.moviesWatched)}
+              rolling={roll(stats.data.moviesWatched)}
+            />
             <StatCard
               boxed
               icon={Clock}
               label={t("stats.timeWatchedMovies")}
               value={formatWatchDurationBreakdown(stats.data.movieMinutesWatched)}
+              rolling={roll(stats.data.movieMinutesWatched, formatWatchDurationBreakdown)}
             />
           </div>
         </div>
         <div>
           <SectionHeader title={t("stats.seriesSection")} size="sub" headingLevel={2} />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <StatCard boxed icon={Tv} label={t("stats.episodesWatched")} value={String(stats.data.episodesWatched)} />
+            <StatCard
+              boxed
+              icon={Tv}
+              label={t("stats.episodesWatched")}
+              value={String(stats.data.episodesWatched)}
+              rolling={roll(stats.data.episodesWatched)}
+            />
             <StatCard
               boxed
               icon={Clock}
               label={t("stats.timeWatchedEpisodes")}
               value={formatWatchDurationBreakdown(stats.data.episodeMinutesWatched)}
+              rolling={roll(stats.data.episodeMinutesWatched, formatWatchDurationBreakdown)}
             />
             <div className="sm:col-span-2">
               <StatCard

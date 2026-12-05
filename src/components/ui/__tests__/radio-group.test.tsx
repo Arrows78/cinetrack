@@ -81,4 +81,16 @@ describe("RadioGroup", () => {
 
     for (const radio of screen.getAllByRole("radio")) expect(radio).toBeDisabled();
   });
+
+  it("draws one selection frame, inside the checked option, and moves it with the choice", () => {
+    render(<Harness initial="a" />);
+    const frames = () => document.querySelectorAll('[aria-hidden="true"].border-primary');
+    expect(frames()).toHaveLength(1);
+    expect(screen.getByRole("radio", { name: /Alpha/ }).contains(frames()[0] ?? null)).toBe(true);
+
+    fireEvent.click(screen.getByRole("radio", { name: /Beta/ }));
+
+    expect(frames()).toHaveLength(1);
+    expect(screen.getByRole("radio", { name: /Beta/ }).contains(frames()[0] ?? null)).toBe(true);
+  });
 });

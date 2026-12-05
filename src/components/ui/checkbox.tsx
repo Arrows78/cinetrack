@@ -3,20 +3,39 @@ import { cn } from "@/shared/lib/cn";
 
 export type CheckboxProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "size">;
 
-// A plain native checkbox with accent-color styling only — the native
-// control already has full keyboard/screen-reader semantics built in, so
-// no custom ARIA wiring is needed. Deliberately minimal: it backs one thing
-// (the Library Health Center's bulk-select rows), not a showcase-grade
-// tri-state/indeterminate control.
+const STROKE = "currentColor";
+
+// A native checkbox underneath (full keyboard and screen-reader semantics, works
+// controlled or not), drawn by us: the box fills and a check is drawn into it.
+// The drawing is pure CSS off the input's own :checked state (`peer-checked`),
+// so it needs no React state and the reduced-motion rule flattens it.
 export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(({ className, ...props }, ref) => (
-  <input
-    ref={ref}
-    type="checkbox"
-    className={cn(
-      "h-4 w-4 shrink-0 rounded border-border accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-      className
-    )}
-    {...props}
-  />
+  <span className="relative inline-flex size-4 shrink-0">
+    <input
+      ref={ref}
+      type="checkbox"
+      className={cn(
+        "peer size-4 shrink-0 cursor-pointer appearance-none rounded border border-border bg-background transition-colors duration-fast checked:border-primary checked:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        className
+      )}
+      {...props}
+    />
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 text-primary-foreground peer-checked:[&>path]:[stroke-dashoffset:0]"
+    >
+      <path
+        d="M3.5 8.5l3 3 6-6.5"
+        pathLength={1}
+        stroke={STROKE}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-fast ease-out-expo"
+      />
+    </svg>
+  </span>
 ));
 Checkbox.displayName = "Checkbox";
