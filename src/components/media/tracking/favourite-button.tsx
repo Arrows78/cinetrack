@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Heart } from "lucide-react";
+import { PopSwap } from "@/components/motion/pop-swap";
 import { Button } from "@/components/ui/button";
 import { IconTooltip } from "@/components/ui/tooltip";
 import { useLibraryItem } from "@/features/library/use-library";
@@ -40,7 +41,9 @@ export function FavouriteButton({ media }: { media: MediaSummary }) {
           });
         }}
       >
-        <Heart className={favourite ? "size-4 fill-current" : "size-4"} />
+        <PopSwap stateKey={favourite}>
+          <Heart className={favourite ? "size-4 fill-current" : "size-4"} />
+        </PopSwap>
       </Button>
     </IconTooltip>
   );

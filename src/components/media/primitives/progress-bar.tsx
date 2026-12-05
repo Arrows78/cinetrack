@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AnimatedNumber } from "@/components/motion/animated-number";
 import { cn } from "@/shared/lib/cn";
 import { hslVar } from "@/shared/lib/hsl-var";
 import type { ProgressBarTone } from "@/shared/utils/series-status";
@@ -34,6 +36,14 @@ export function ProgressBar({
   const { t } = useTranslation();
   const clampedValue = Math.min(100, Math.max(0, value));
   const isComplete = clampedValue >= 100;
+  // A halo plays once, at the moment the bar becomes full — not on a bar that
+  // is already full when it first appears. Adjusted during render from the value.
+  const [wasComplete, setWasComplete] = useState(isComplete);
+  const [haloKey, setHaloKey] = useState(0);
+  if (wasComplete !== isComplete) {
+    setWasComplete(isComplete);
+    if (isComplete) setHaloKey((key) => key + 1);
+  }
 
   return (
     <div className={cn("space-y-1.5", className)}>
@@ -42,7 +52,7 @@ export function ProgressBar({
           {label && <span className="text-caption text-muted-foreground">{label}</span>}
           {showPercent && (
             <span className={cn("text-caption font-semibold", isComplete ? "text-primary" : "text-muted-foreground")}>
-              {clampedValue}%
+              <AnimatedNumber value={clampedValue} format={(percent) => `${percent}%`} />
             </span>
           )}
         </div>
@@ -55,7 +65,8 @@ export function ProgressBar({
         aria-label={ariaLabel ?? label ?? t("media.progressLabel", { percent: clampedValue })}
         className={cn(
           "relative w-full overflow-hidden rounded-full bg-foreground/[0.08]",
-          size === "sm" ? "h-1" : "h-1.5"
+          size === "sm" ? "h-1" : "h-1.5",
+          isComplete && haloKey > 0 && "[animation:progress-complete_var(--duration-slow)_ease-out_both]"
         )}
       >
         <div

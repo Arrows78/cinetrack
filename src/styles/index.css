@@ -666,6 +666,16 @@
   }
 }
 
+/* A progress bar reaching 100 %: one soft halo, once, then it is just full. */
+@keyframes progress-complete {
+  from {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 0.5rem hsl(var(--primary) / 0);
+  }
+}
+
 /* The time a toast has left — see ToastTimer. Paused with the toast's own timer on hover/focus. */
 @keyframes toast-timer {
   from {

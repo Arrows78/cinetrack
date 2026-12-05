@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Bookmark, BookmarkCheck } from "lucide-react";
+import { PopSwap } from "@/components/motion/pop-swap";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAddToLibraryToggle } from "@/features/library/use-add-to-library-toggle";
@@ -13,7 +14,9 @@ export function AddToLibraryButton({ media }: { media: MediaSummary }) {
   return (
     <>
       <Button variant={isInLibrary ? "secondary" : "default"} onClick={() => void toggle()} disabled={isSaving}>
-        {isInLibrary ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+        <PopSwap stateKey={isInLibrary}>
+          {isInLibrary ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+        </PopSwap>
         {isInLibrary ? t("media.inLibrary") : t("media.addToLibrary")}
       </Button>
       <ConfirmDialog

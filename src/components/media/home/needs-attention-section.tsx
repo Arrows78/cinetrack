@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { AnimatePresence } from "framer-motion";
+import { CollapsingItem } from "@/components/motion/collapsing-item";
 import { Link } from "@tanstack/react-router";
 import { AlertCircle, ListTodo } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -31,45 +33,50 @@ export function NeedsAttentionSection({
     <div>
       <SectionHeader title={t("home.needsAttentionTitle")} subtitle={t("home.needsAttentionSubtitle")} size="sub" />
       <div className="grid gap-2 lg:grid-cols-2">
-        {stalled.map((nudge) => (
-          <StalledSeriesTile
-            key={`stalled-${nudge.entry.item.mediaId}`}
-            nudge={nudge}
-            disabled={isUpdatingStalled}
-            onSetStatus={(status) => onSetStalledStatus(nudge.entry.item, status)}
-          />
-        ))}
-        {backlog.map(({ series, remaining }) => (
-          <Tile
-            asChild
-            key={`backlog-${series.seriesId}`}
-            className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-foreground/[0.04]"
-          >
-            <Link to="/series/$seriesId" params={{ seriesId: String(series.seriesId) }}>
-              <ListTodo className="size-4 shrink-0 text-primary" />
-              <p className="min-w-0 flex-1 truncate text-body-sm font-medium">{series.title}</p>
-              <Badge variant="secondary">{t("home.needsAttentionBacklogBadge", { count: remaining })}</Badge>
-            </Link>
-          </Tile>
-        ))}
-        {stale.map(({ item, daysSinceUpdate }) => (
-          <Tile
-            asChild
-            key={`stale-${item.mediaType}-${item.mediaId}`}
-            className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-foreground/[0.04]"
-          >
-            <Link
-              to={item.mediaType === "movie" ? "/movies/$movieId" : "/series/$seriesId"}
-              params={
-                item.mediaType === "movie" ? { movieId: String(item.mediaId) } : { seriesId: String(item.mediaId) }
-              }
-            >
-              <AlertCircle className="size-4 shrink-0 text-muted-foreground" />
-              <p className="min-w-0 flex-1 truncate text-body-sm font-medium">{item.title}</p>
-              <Badge variant="outline">{t("home.needsAttentionStaleBadge", { days: daysSinceUpdate })}</Badge>
-            </Link>
-          </Tile>
-        ))}
+        <AnimatePresence initial={false}>
+          {stalled.map((nudge) => (
+            <CollapsingItem key={`stalled-${nudge.entry.item.mediaId}`}>
+              <StalledSeriesTile
+                nudge={nudge}
+                disabled={isUpdatingStalled}
+                onSetStatus={(status) => onSetStalledStatus(nudge.entry.item, status)}
+              />
+            </CollapsingItem>
+          ))}
+          {backlog.map(({ series, remaining }) => (
+            <CollapsingItem key={`backlog-${series.seriesId}`}>
+              <Tile
+                asChild
+                className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-foreground/[0.04]"
+              >
+                <Link to="/series/$seriesId" params={{ seriesId: String(series.seriesId) }}>
+                  <ListTodo className="size-4 shrink-0 text-primary" />
+                  <p className="min-w-0 flex-1 truncate text-body-sm font-medium">{series.title}</p>
+                  <Badge variant="secondary">{t("home.needsAttentionBacklogBadge", { count: remaining })}</Badge>
+                </Link>
+              </Tile>
+            </CollapsingItem>
+          ))}
+          {stale.map(({ item, daysSinceUpdate }) => (
+            <CollapsingItem key={`stale-${item.mediaType}-${item.mediaId}`}>
+              <Tile
+                asChild
+                className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-foreground/[0.04]"
+              >
+                <Link
+                  to={item.mediaType === "movie" ? "/movies/$movieId" : "/series/$seriesId"}
+                  params={
+                    item.mediaType === "movie" ? { movieId: String(item.mediaId) } : { seriesId: String(item.mediaId) }
+                  }
+                >
+                  <AlertCircle className="size-4 shrink-0 text-muted-foreground" />
+                  <p className="min-w-0 flex-1 truncate text-body-sm font-medium">{item.title}</p>
+                  <Badge variant="outline">{t("home.needsAttentionStaleBadge", { days: daysSinceUpdate })}</Badge>
+                </Link>
+              </Tile>
+            </CollapsingItem>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   );

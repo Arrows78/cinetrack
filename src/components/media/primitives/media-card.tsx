@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Bookmark, BookmarkCheck, Check } from "lucide-react";
+import { PopSwap } from "@/components/motion/pop-swap";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Progress } from "@/components/ui/progress";
@@ -49,7 +50,9 @@ function AddToLibraryQuickAction({ media }: { media: MediaSummary }) {
           }}
           className={quickActionButtonClassName}
         >
-          {isInLibrary ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
+          <PopSwap stateKey={isInLibrary}>
+            {isInLibrary ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
+          </PopSwap>
         </button>
       </IconTooltip>
       <ConfirmDialog

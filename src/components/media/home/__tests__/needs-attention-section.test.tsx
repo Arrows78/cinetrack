@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import i18n from "@/i18n";
 import { NeedsAttentionSection } from "../needs-attention-section";
@@ -180,5 +180,25 @@ describe("NeedsAttentionSection", () => {
 
     const titles = screen.getAllByText(/^(Severance|The Wire|Dune)$/).map((node) => node.textContent);
     expect(titles).toEqual(["Severance", "The Wire", "Dune"]);
+  });
+
+  it("folds a row away instead of removing it at once when it leaves the list, and keeps the others", async () => {
+    const second = makeNudge({}, {});
+    second.entry = { ...second.entry, item: { ...second.entry.item, mediaId: 8, title: "Dark" } };
+    const { rerender } = renderSection({ stalled: [makeNudge(), second] });
+    expect(screen.getByText("Dark")).toBeInTheDocument();
+
+    rerender(
+      <NeedsAttentionSection
+        stalled={[makeNudge()]}
+        backlog={[]}
+        stale={[]}
+        onSetStalledStatus={noop}
+        isUpdatingStalled={false}
+      />
+    );
+
+    expect(screen.getByText("Severance")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Dark")).not.toBeInTheDocument());
   });
 });

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Bookmark, BookmarkCheck } from "lucide-react";
+import { PopSwap } from "@/components/motion/pop-swap";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { IconTooltip } from "@/components/ui/tooltip";
 import { useAddToLibraryToggle } from "@/features/library/use-add-to-library-toggle";
@@ -39,11 +40,13 @@ export function AddToLibraryIconButton({ media, size = "md" }: { media: MediaSum
               : "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary"
           )}
         >
-          {isInLibrary ? (
-            <BookmarkCheck className={iconSizeClasses[size]} />
-          ) : (
-            <Bookmark className={iconSizeClasses[size]} />
-          )}
+          <PopSwap stateKey={isInLibrary}>
+            {isInLibrary ? (
+              <BookmarkCheck className={iconSizeClasses[size]} />
+            ) : (
+              <Bookmark className={iconSizeClasses[size]} />
+            )}
+          </PopSwap>
         </button>
       </IconTooltip>
       <ConfirmDialog
