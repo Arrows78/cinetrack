@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { ConfirmUnmarkDialog } from "@/components/media/tracking/confirm-unmark-dialog";
 import { AddWatchNoteDialog } from "@/components/media/tracking/add-watch-note-dialog";
+import { EpisodeAirAndWatchDates } from "@/components/media/tracking/episode-air-and-watch-dates";
 import { RatingStar } from "@/components/media/primitives/rating-star";
 import { SeenToggleButton } from "@/components/media/tracking/seen-toggle-button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,6 @@ import { cn } from "@/shared/lib/cn";
 import { MEDIA_POSTER_OVERLAY_CLASSNAME } from "@/shared/constants/decorative-gradients";
 import {
   buildTmdbImageUrl,
-  formatDate,
   formatEpisodeNumber,
   formatEpisodeTitle,
   formatRating,
@@ -127,7 +127,7 @@ export function EpisodeCard({
         </p>
         <div className="mt-1 flex items-center gap-1.5 text-caption text-muted-foreground">
           <Calendar className="size-3" />
-          <span>{formatDate(episode.airDate)}</span>
+          <EpisodeAirAndWatchDates episode={episode} />
           {episode.runtime ? (
             <>
               <span>•</span>

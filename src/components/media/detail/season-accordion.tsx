@@ -246,7 +246,11 @@ export function SeasonAccordion({
                     return (
                       <EpisodeCard
                         key={episode.id}
-                        episode={{ ...episode, watched: isWatched }}
+                        episode={{
+                          ...episode,
+                          watched: isWatched,
+                          watchedAt: progressByEpisodeId.get(episode.id)?.watchedAt,
+                        }}
                         season={season}
                         disabled={isSaving}
                         isLastUnwatched={isLastUnwatched}

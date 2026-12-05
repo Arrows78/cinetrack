@@ -167,7 +167,11 @@ export function SeasonPage() {
           {season.episodes.map((episode) => (
             <EpisodeCard
               key={episode.id}
-              episode={{ ...episode, watched: watchedSet.has(episode.id) }}
+              episode={{
+                ...episode,
+                watched: watchedSet.has(episode.id),
+                watchedAt: progressByEpisodeId.get(episode.id)?.watchedAt,
+              }}
               season={season}
               disabled={progressQuery.isSaving || progressUnavailable}
               hasUserData={episodeProgressHasUserData(progressByEpisodeId.get(episode.id))}

@@ -14,6 +14,7 @@ import {
 import { AddWatchNoteDialog } from "@/components/media/tracking/add-watch-note-dialog";
 import { MarkPreviousEpisodesDialog } from "@/components/media/tracking/mark-previous-episodes-dialog";
 import { SeenToggle } from "@/components/media/tracking/seen-toggle";
+import { EpisodeAirAndWatchDates } from "@/components/media/tracking/episode-air-and-watch-dates";
 import { EpisodeRatingControl } from "@/components/media/tracking/episode-rating-control";
 import { useSpoilerProtection } from "@/components/media/tracking/use-spoiler-protection";
 import { AddToLibraryButton } from "@/components/media/tracking/add-to-library-button";
@@ -38,7 +39,6 @@ import { useEpisodeImages, useSeasonDetails, useSeriesDetails } from "@/features
 import type { Episode, Season } from "@/types/media";
 import {
   buildTmdbImageUrl,
-  formatDate,
   formatEpisodeCode,
   formatEpisodeTitle,
   formatRating,
@@ -146,7 +146,8 @@ export function EpisodeDetailPage() {
 
   const watchedSet = new Set((progressQuery.data ?? []).map((item) => item.episodeId));
   const watched = watchedSet.has(episode.id);
-  const currentRating = (progressQuery.data ?? []).find((item) => item.episodeId === episode.id)?.rating ?? null;
+  const currentProgress = (progressQuery.data ?? []).find((item) => item.episodeId === episode.id);
+  const currentRating = currentProgress?.rating ?? null;
   const isUnreleased = !watched && !hasAired(episode, season);
   // What would spoil an episode not watched yet: its title, synopsis, still,
   // images, guest stars and rating. Watched episodes are never hidden.
@@ -252,7 +253,7 @@ export function EpisodeDetailPage() {
             <div className="flex flex-wrap items-center gap-3 text-body-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Calendar className="size-3.5" />
-                {formatDate(episode.airDate)}
+                <EpisodeAirAndWatchDates episode={{ ...episode, watched, watchedAt: currentProgress?.watchedAt }} />
               </span>
               {episode.runtime ? (
                 <span className="flex items-center gap-1.5">
