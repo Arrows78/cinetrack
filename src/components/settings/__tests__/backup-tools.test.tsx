@@ -5,6 +5,7 @@ import i18n from "@/i18n";
 import type * as PortableDataModule from "@/features/backup/portable-data";
 import type * as PreferencesRepositoryModule from "@/features/preferences/preferences-repository";
 import type { UserPreferences } from "@/types/media";
+import { emptyData } from "@/features/backup/portable-data-common";
 import { BackupTools } from "../backup-tools";
 
 const toastMock = vi.fn();
@@ -282,6 +283,104 @@ describe("BackupTools", () => {
   });
 
   describe("import", () => {
+    describe("CSV exports", () => {
+      const csvBackup = () => ({ ...SAMPLE_BACKUP, data: emptyData() });
+
+      it.each([
+        ["Library", "library"],
+        ["Viewing history", "history"],
+        ["Episodes", "episodes"],
+        ["Ratings", "ratings"],
+        ["Lists", "lists"],
+      ])("exports the %s CSV as a timestamped .csv download and says so", async (label, dataset) => {
+        exportMock.mockResolvedValueOnce(csvBackup());
+        renderBackupTools();
+        const anchorClickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+        screen.getByRole("button", { name: label }).click();
+
+        await waitFor(() => expect(anchorClickSpy).toHaveBeenCalledTimes(1));
+        const anchor = anchorClickSpy.mock.instances[0] as HTMLAnchorElement;
+        expect(anchor.download).toBe(`cinetrack-${dataset}-2026-08-01T00-00-00-000Z.csv`);
+        const blob = vi.mocked(URL.createObjectURL).mock.calls[0]?.[0] as Blob;
+        expect(blob.type).toBe("text/csv;charset=utf-8");
+        await waitFor(() =>
+          expect(toastMock).toHaveBeenCalledWith(
+            expect.objectContaining({ description: i18n.t("backup.csvExported"), variant: "success" })
+          )
+        );
+
+        anchorClickSpy.mockRestore();
+      });
+
+      it("on mobile, stages the CSV in app cache and opens the share sheet with a CSV mime type", async () => {
+        isMobileAppMock.mockReturnValue(true);
+        exportMock.mockResolvedValueOnce(csvBackup());
+        renderBackupTools();
+
+        screen.getByRole("button", { name: "Library" }).click();
+
+        await waitFor(() => expect(shareFileMock).toHaveBeenCalledTimes(1));
+        expect(writeFileMock).toHaveBeenCalledWith(
+          expect.stringMatching(/^shares\/cinetrack-library-.*\.csv$/),
+          expect.anything(),
+          { baseDir: "AppCache" }
+        );
+        expect(shareFileMock).toHaveBeenCalledWith(
+          expect.stringMatching(/\.csv$/),
+          expect.objectContaining({ mimeType: "text/csv;charset=utf-8" })
+        );
+      });
+
+      it("treats dismissing the mobile share sheet as a cancellation", async () => {
+        isMobileAppMock.mockReturnValue(true);
+        exportMock.mockResolvedValueOnce(csvBackup());
+        shareFileMock.mockRejectedValueOnce(new Error("Share cancelled"));
+        renderBackupTools();
+
+        screen.getByRole("button", { name: "Library" }).click();
+
+        await waitFor(() => expect(shareFileMock).toHaveBeenCalledTimes(1));
+        expect(toastMock).not.toHaveBeenCalled();
+        expect(loggerWarnMock).not.toHaveBeenCalled();
+      });
+
+      it("disables every CSV button while one export runs", async () => {
+        let resolveExport!: (value: ReturnType<typeof csvBackup>) => void;
+        exportMock.mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveExport = resolve;
+            })
+        );
+        renderBackupTools();
+        const anchorClickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+        screen.getByRole("button", { name: "Ratings" }).click();
+
+        await waitFor(() => expect(screen.getByRole("button", { name: "Library" })).toBeDisabled());
+        expect(screen.getByRole("button", { name: "Lists" })).toBeDisabled();
+        resolveExport(csvBackup());
+        await waitFor(() => expect(screen.getByRole("button", { name: "Library" })).toBeEnabled());
+
+        anchorClickSpy.mockRestore();
+      });
+
+      it("shows a translated error toast, and logs why, when the CSV export fails", async () => {
+        exportMock.mockRejectedValueOnce(new Error("ipc down"));
+        renderBackupTools();
+
+        screen.getByRole("button", { name: "Library" }).click();
+
+        await waitFor(() =>
+          expect(toastMock).toHaveBeenCalledWith(
+            expect.objectContaining({ description: i18n.t("backup.csvExportFailed"), variant: "error" })
+          )
+        );
+        expect(loggerWarnMock).toHaveBeenCalledWith(expect.stringContaining("ipc down"));
+      });
+    });
+
     it("clicking the Import trigger button opens the native file picker", () => {
       const { container } = renderBackupTools();
       const input = getFileInput(container);

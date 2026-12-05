@@ -1226,7 +1226,18 @@
     "resetFolder": "Réinitialiser par défaut",
     "folderUpdated": "Dossier de sauvegarde mis à jour.",
     "folderReset": "Dossier de sauvegarde réinitialisé par défaut.",
-    "folderUpdateFailed": "Impossible de mettre à jour le dossier de sauvegarde. Réessayez."
+    "folderUpdateFailed": "Impossible de mettre à jour le dossier de sauvegarde. Réessayez.",
+    "csvTitle": "Exports tableur (CSV)",
+    "csvDescription": "Des fichiers à plat pour Excel, Numbers ou Google Sheets. Ils servent à lire et analyser vos données, pas à les restaurer — gardez l'export JSON comme sauvegarde.",
+    "csvExported": "Fichier CSV exporté.",
+    "csvExportFailed": "Impossible d'exporter le fichier CSV. Réessayez.",
+    "csv": {
+      "library": "Bibliothèque",
+      "history": "Historique de visionnage",
+      "episodes": "Épisodes",
+      "ratings": "Notes",
+      "lists": "Listes"
+    }
   },
   "desktop": {
     "operationComplete": "Opération terminée.",

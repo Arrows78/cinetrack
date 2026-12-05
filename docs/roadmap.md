@@ -33,27 +33,10 @@ P1 should make CineTrack better at answering: **What can I watch now? What shoul
 - [ ] **`TRACKING` — Improve bulk season history editing.**
       When marking a full season watched, choose how dates are assigned: **Today**, **One selected date**, or individual dates afterwards. Keep episode-level corrections possible.
 
-- [x] **`TRACKING` — Show watched date next to episode air date.**
-      Build on the existing air-date display with information such as **Aired Mar 12 · Watched Mar 26 · 14 days later** to make catch-up gaps visible.
-
-- [x] **`TRACKING` — Nudge stalled series.**
-      Extend the home page's "Needs attention" section, which today only covers stale planned titles, to series in progress with no episode watched for several weeks: resume, pause or drop in one click.
-
-### Streaming services
-
-- [x] **`STREAMING` — Add a provider-aware availability alert editor.**
-      Choose **Any streaming service**, **My streaming services**, or a custom set of providers per title. _The alert model and matching rule already store per-alert providers; the alert button just always uses your services._
-
 ### Watch Tonight & recommendations
 
 - [ ] **`DISCOVERY` — Richer recommendation feedback.**
       "Not interested" exists; add **Already seen elsewhere**, **More like this** and **Less like this**, and feed them back into ranking alongside ratings, favourites and history.
-
-- [x] **`DISCOVERY` — More Watch Tonight reasons.**
-      Add **Because you liked Arrival**, **Under 2 hours** and **Available on Netflix** to today's genre and rating reasons.
-
-- [x] **`DISCOVERY` — A strict “Surprise me from my library” mode.**
-      Watch Tonight already prefers planned titles, but silently falls back to TMDB when none match; offer a toggle that never leaves your library.
 
 ### Data portability
 
@@ -65,9 +48,6 @@ P1 should make CineTrack better at answering: **What can I watch now? What shoul
 
 - [ ] **`DATA` — Import IMDb data.**
       Support IMDb ratings and watchlist CSV exports as a lightweight migration path.
-
-- [ ] **`DATA` — Add portable CSV exports beyond the JSON backup.**
-      Keep the complete JSON backup for round-trips, and add spreadsheet-friendly CSVs for **Library**, **Viewing history**, **Episodes**, **Ratings** and **Lists**.
 
 - [ ] **`DATA` — Keep every TV Time watch, not just the first.**
       The TV Time importer keeps only the earliest date of a rewatched title; import each watch as its own viewing event.

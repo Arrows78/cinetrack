@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, FolderOpen, RotateCcw, Undo2, Upload } from "lucide-react";
+import { Download, FileSpreadsheet, FolderOpen, RotateCcw, Undo2, Upload } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { BaseDirectory, mkdir, writeFile } from "@tauri-apps/plugin-fs";
 import { appCacheDir, join } from "@tauri-apps/api/path";
@@ -10,13 +10,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/use-toast";
 import {
+  CSV_DATASETS,
   MAX_BACKUP_FILE_BYTES,
+  csvExport,
   maintenanceService,
   parseBackup,
   portableData,
   summarizeBackup,
   type BackupSummary,
   type CineTrackBackup,
+  type CsvDataset,
 } from "@/features/backup";
 import { logger } from "@/shared/lib/logger";
 import { usePreferences } from "@/features/preferences/use-preferences";
@@ -28,19 +31,33 @@ import { formatRelativeDate } from "@/shared/utils/format";
 
 const SHARE_CACHE_SUBDIR = "shares";
 
-async function shareBackupOnMobile(contents: string, filename: string): Promise<boolean> {
+async function shareFileOnMobile(contents: string, filename: string, mimeType: string): Promise<boolean> {
   await mkdir(SHARE_CACHE_SUBDIR, { baseDir: BaseDirectory.AppCache, recursive: true });
   const relativePath = `${SHARE_CACHE_SUBDIR}/${filename}`;
   await writeFile(relativePath, new TextEncoder().encode(contents), { baseDir: BaseDirectory.AppCache });
   const absolutePath = await join(await appCacheDir(), relativePath);
 
   try {
-    await shareFile(`file://${absolutePath}`, { mimeType: "application/json", title: filename });
+    await shareFile(`file://${absolutePath}`, { mimeType, title: filename });
     return true;
   } catch (error) {
     if (error instanceof Error && error.message === "Share cancelled") return false;
     throw error;
   }
+}
+
+// Hands an exported file to the user: the native share sheet on mobile (false
+// when it is dismissed), a download everywhere else.
+async function deliverFile(contents: string, filename: string, mimeType: string, mobile: boolean): Promise<boolean> {
+  if (mobile) return shareFileOnMobile(contents, filename, mimeType);
+  const blob = new Blob([contents], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+  return true;
 }
 
 interface PendingImport {
@@ -56,6 +73,7 @@ export function BackupTools() {
   const [pendingUndo, setPendingUndo] = useState(false);
   const [isUndoing, setIsUndoing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [exportingCsv, setExportingCsv] = useState<CsvDataset | null>(null);
   const { data: preferences, updatePreference } = usePreferences();
   const [isChoosingFolder, setIsChoosingFolder] = useState(false);
   const [isResettingFolder, setIsResettingFolder] = useState(false);
@@ -76,18 +94,7 @@ export function BackupTools() {
       // manual exports the same day don't silently overwrite one another.
       const filename = `cinetrack-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
 
-      if (mobile) {
-        const shared = await shareBackupOnMobile(contents, filename);
-        if (!shared) return;
-      } else {
-        const blob = new Blob([contents], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = filename;
-        anchor.click();
-        URL.revokeObjectURL(url);
-      }
+      if (!(await deliverFile(contents, filename, "application/json", mobile))) return;
 
       toast({ description: t("backup.exported"), variant: "success" });
     } catch (error) {
@@ -95,6 +102,22 @@ export function BackupTools() {
       toast({ description: t("backup.exportFailed"), variant: "error" });
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  // Flat, read-only spreadsheets of the same data — the JSON backup above stays
+  // the only complete, restorable export.
+  const exportCsv = async (dataset: CsvDataset) => {
+    setExportingCsv(dataset);
+    try {
+      const { filename, contents } = await csvExport.export(dataset);
+      if (!(await deliverFile(contents, filename, "text/csv;charset=utf-8", mobile))) return;
+      toast({ description: t("backup.csvExported"), variant: "success" });
+    } catch (error) {
+      logger.warn(`CSV export (${dataset}) failed: ${errorMessage(error)}`);
+      toast({ description: t("backup.csvExportFailed"), variant: "error" });
+    } finally {
+      setExportingCsv(null);
     }
   };
 
@@ -199,6 +222,25 @@ export function BackupTools() {
               if (file) void prepareImport(file);
             }}
           />
+        </div>
+        <div className="border-t border-border pt-6">
+          <p className="text-body-sm font-medium">{t("backup.csvTitle")}</p>
+          <p className="mt-1 text-caption text-muted-foreground">{t("backup.csvDescription")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {CSV_DATASETS.map((dataset) => (
+              <Button
+                key={dataset}
+                type="button"
+                variant="outline"
+                disabled={exportingCsv !== null}
+                isLoading={exportingCsv === dataset}
+                onClick={() => void exportCsv(dataset)}
+              >
+                <FileSpreadsheet className="mr-2 size-4" />
+                {t(`backup.csv.${dataset}`)}
+              </Button>
+            ))}
+          </div>
         </div>
         <div className="border-t border-border pt-6">
           <p className="text-body-sm font-medium">{t("backup.locationTitle")}</p>

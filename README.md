@@ -253,7 +253,7 @@ Next up (P1):
 
 - watch-date backfilling and editing past watches;
 - richer recommendation feedback;
-- Letterboxd, Trakt, and IMDb imports, plus CSV exports.
+- Letterboxd, Trakt, and IMDb imports.
 
 ## 🙌 Contributing
 

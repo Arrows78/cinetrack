@@ -1226,7 +1226,18 @@
     "resetFolder": "Reset to default",
     "folderUpdated": "Backup folder updated.",
     "folderReset": "Backup folder reset to default.",
-    "folderUpdateFailed": "Couldn't update the backup folder. Please try again."
+    "folderUpdateFailed": "Couldn't update the backup folder. Please try again.",
+    "csvTitle": "Spreadsheet exports (CSV)",
+    "csvDescription": "Flat files for Excel, Numbers or Google Sheets. They are for reading and analysis only and can't be restored — keep the JSON export as your backup.",
+    "csvExported": "CSV file exported.",
+    "csvExportFailed": "Couldn't export the CSV file. Try again.",
+    "csv": {
+      "library": "Library",
+      "history": "Viewing history",
+      "episodes": "Episodes",
+      "ratings": "Ratings",
+      "lists": "Lists"
+    }
   },
   "desktop": {
     "operationComplete": "Operation complete.",

@@ -22,6 +22,7 @@ The complete feature list. The [README](../README.md#-features) carries the shor
 - Review recent actions in a local activity timeline, filter it by date, and undo an entry.
 - See what needs attention on the home page: series you stopped watching for several weeks (resume, pause or drop in one click), a backlog piling up, planned titles left untouched for a while, and titles that just became available on your services.
 - Export a single series or list as JSON, or share a title's link from its page.
+- Export spreadsheet-friendly CSVs (Library, Viewing history, Episodes, Ratings, Lists) from Settings → Backup, beside the complete JSON backup — which stays the only format you can restore from.
 - Manage multiple profiles, each with its own library and history — switch, create, or remove local-only profiles freely offline; with optional Clerk sign-in configured (see the Personalise section below), a profile can also be linked to an account so it's only reachable by that account. Local profiles can pick an avatar and colour, be renamed, and be protected by an optional PIN.
 - Import a TV Time GDPR export (watched episodes and movies with their original dates, plus the to-watch list) as a one-time bulk migration.
 - Back up and restore your full library as a portable JSON file, optionally to a custom folder (e.g. one already synced by iCloud Drive, OneDrive, or Dropbox) instead of the default location.
