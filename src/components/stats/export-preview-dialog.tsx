@@ -1,8 +1,7 @@
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { DIALOG_CONTENT_CLASSNAME, DIALOG_OVERLAY_CLASSNAME } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { isMobileApp } from "@/shared/lib/platform";
 
 export interface ExportPreviewDialogProps {
@@ -36,30 +35,25 @@ export function ExportPreviewDialog({
   const confirmLabel = isMobileApp() ? t("common.share") : t("common.download");
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={(next) => !isConfirming && onOpenChange(next)}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSNAME} />
-        <DialogPrimitive.Content className={DIALOG_CONTENT_CLASSNAME}>
-          <DialogPrimitive.Title className="shrink-0 font-display text-heading-sm font-bold">
-            {title}
-          </DialogPrimitive.Title>
-          <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card border border-border bg-foreground/[0.02]">
-            {imageUrl ? (
-              <img src={imageUrl} alt={title} className="w-full rounded-card object-contain" />
-            ) : (
-              <div className="aspect-[4/5] w-full animate-pulse" aria-hidden="true" />
-            )}
-          </div>
-          <div className="mt-5 flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isConfirming}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="button" isLoading={isConfirming} disabled={!imageUrl} onClick={onConfirm}>
-              {confirmLabel}
-            </Button>
-          </div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+    <Dialog open={open} onOpenChange={(next) => !isConfirming && onOpenChange(next)}>
+      <DialogContent>
+        <DialogTitle>{title}</DialogTitle>
+        <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card border border-border bg-foreground/[0.02]">
+          {imageUrl ? (
+            <img src={imageUrl} alt={title} className="w-full rounded-card object-contain" />
+          ) : (
+            <div className="aspect-[4/5] w-full animate-pulse" aria-hidden="true" />
+          )}
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isConfirming}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="button" isLoading={isConfirming} disabled={!imageUrl} onClick={onConfirm}>
+            {confirmLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

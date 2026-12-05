@@ -1,10 +1,9 @@
 import { useState } from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { SettingToggle } from "@/components/ui/setting-toggle";
-import { DIALOG_CONTENT_CLASSNAME, DIALOG_OVERLAY_CLASSNAME } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { PLATFORMS } from "@/shared/constants/discover";
 import { alertProviderMode, providerIdsForMode, type AlertProviderMode } from "@/shared/utils/alert-providers";
 
@@ -69,61 +68,54 @@ export function AvailabilityAlertEditorDialog({
   };
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSNAME} />
-        <DialogPrimitive.Content className={DIALOG_CONTENT_CLASSNAME}>
-          <DialogPrimitive.Title className="shrink-0 font-display text-heading-sm font-bold">
-            {t("availability.editorTitle")}
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="mt-1 shrink-0 text-body-sm leading-6 text-muted-foreground">
-            {t("availability.editorDescription", { title })}
-          </DialogPrimitive.Description>
-          <RadioGroup
-            className="mt-4"
-            label={t("availability.editorScopeLabel")}
-            value={mode}
-            onValueChange={setMode}
-            disabled={isSaving}
-            options={MODES.map((option) => ({
-              value: option,
-              label: t(`availability.mode.${option}`),
-              description: modeDescription(option),
-            }))}
-          />
-          {mode === "custom" ? (
-            <div className="mt-4">
-              <div className="flex flex-wrap gap-2" role="group" aria-label={t("availability.modeCustomGroupLabel")}>
-                {PLATFORMS.map((platform) => (
-                  <SettingToggle
-                    key={platform.id}
-                    label={platform.label}
-                    pressed={customIds.includes(platform.id)}
-                    disabled={isSaving}
-                    onPressedChange={() => toggleCustom(platform.id)}
-                  />
-                ))}
-              </div>
-              {needsSelection ? (
-                <p className="mt-2 text-caption text-muted-foreground">{t("availability.modeCustomNeedsOne")}</p>
-              ) : null}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogTitle>{t("availability.editorTitle")}</DialogTitle>
+        <DialogDescription className="shrink-0">{t("availability.editorDescription", { title })}</DialogDescription>
+        <RadioGroup
+          className="mt-4"
+          label={t("availability.editorScopeLabel")}
+          value={mode}
+          onValueChange={setMode}
+          disabled={isSaving}
+          options={MODES.map((option) => ({
+            value: option,
+            label: t(`availability.mode.${option}`),
+            description: modeDescription(option),
+          }))}
+        />
+        {mode === "custom" ? (
+          <div className="mt-4">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t("availability.modeCustomGroupLabel")}>
+              {PLATFORMS.map((platform) => (
+                <SettingToggle
+                  key={platform.id}
+                  label={platform.label}
+                  pressed={customIds.includes(platform.id)}
+                  disabled={isSaving}
+                  onPressedChange={() => toggleCustom(platform.id)}
+                />
+              ))}
             </div>
-          ) : null}
-          <div className="mt-5 flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              type="button"
-              disabled={needsSelection || isSaving}
-              isLoading={isSaving}
-              onClick={() => onSave(providerIdsForMode(mode, customIds))}
-            >
-              {t("availability.editorSave")}
-            </Button>
+            {needsSelection ? (
+              <p className="mt-2 text-caption text-muted-foreground">{t("availability.modeCustomNeedsOne")}</p>
+            ) : null}
           </div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+        ) : null}
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            type="button"
+            disabled={needsSelection || isSaving}
+            isLoading={isSaving}
+            onClick={() => onSave(providerIdsForMode(mode, customIds))}
+          >
+            {t("availability.editorSave")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

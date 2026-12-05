@@ -1,9 +1,8 @@
 import { useState } from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { DIALOG_CONTENT_CLASSNAME, DIALOG_OVERLAY_CLASSNAME } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 
 /**
  * A small modal for attaching an optional per-watch note at the exact
@@ -38,37 +37,30 @@ export function AddWatchNoteDialog({
   }
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSNAME} />
-        <DialogPrimitive.Content className={DIALOG_CONTENT_CLASSNAME}>
-          <DialogPrimitive.Title className="shrink-0 font-display text-heading-sm font-bold">
-            {t("media.addWatchNoteTitle")}
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="mt-1 shrink-0 text-body-sm leading-6 text-muted-foreground">
-            {t("media.addWatchNoteDescription")}
-          </DialogPrimitive.Description>
-          <Textarea
-            className="mt-4 min-h-24"
-            aria-label={t("media.addWatchNoteLabel")}
-            placeholder={t("media.addWatchNotePlaceholder")}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            // This dialog's sole field: autofocusing it the moment the dialog
-            // opens is the expected behavior, not a distraction.
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-          />
-          <div className="mt-5 flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="button" onClick={() => onConfirm(note.trim())}>
-              {t("media.markAsSeen")}
-            </Button>
-          </div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogTitle>{t("media.addWatchNoteTitle")}</DialogTitle>
+        <DialogDescription className="shrink-0">{t("media.addWatchNoteDescription")}</DialogDescription>
+        <Textarea
+          className="mt-4 min-h-24"
+          aria-label={t("media.addWatchNoteLabel")}
+          placeholder={t("media.addWatchNotePlaceholder")}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          // This dialog's sole field: autofocusing it the moment the dialog
+          // opens is the expected behavior, not a distraction.
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus
+        />
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="button" onClick={() => onConfirm(note.trim())}>
+            {t("media.markAsSeen")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,7 +1,6 @@
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { DIALOG_CONTENT_CLASSNAME, DIALOG_OVERLAY_CLASSNAME } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 /**
  * Asks whether marking one episode watched should also catch up the
@@ -28,26 +27,19 @@ export function MarkPreviousEpisodesDialog({
 }) {
   const { t } = useTranslation();
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSNAME} />
-        <DialogPrimitive.Content className={DIALOG_CONTENT_CLASSNAME}>
-          <DialogPrimitive.Title className="shrink-0 font-display text-heading-sm font-bold">
-            {t("media.markPreviousTitle")}
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="mt-2 text-body-sm leading-6 text-muted-foreground">
-            {t("media.markPreviousDescription", { count: previousCount })}
-          </DialogPrimitive.Description>
-          <div className="mt-5 flex shrink-0 flex-col gap-2">
-            <Button type="button" isLoading={isApplying} onClick={onIncludePrevious}>
-              {t("media.markPreviousIncludeCta", { count: previousCount })}
-            </Button>
-            <Button type="button" variant="outline" disabled={isApplying} onClick={onOnlyThis}>
-              {t("media.markPreviousOnlyThisCta")}
-            </Button>
-          </div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogTitle>{t("media.markPreviousTitle")}</DialogTitle>
+        <DialogDescription>{t("media.markPreviousDescription", { count: previousCount })}</DialogDescription>
+        <div className="mt-5 flex shrink-0 flex-col gap-2">
+          <Button type="button" isLoading={isApplying} onClick={onIncludePrevious}>
+            {t("media.markPreviousIncludeCta", { count: previousCount })}
+          </Button>
+          <Button type="button" variant="outline" disabled={isApplying} onClick={onOnlyThis}>
+            {t("media.markPreviousOnlyThisCta")}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

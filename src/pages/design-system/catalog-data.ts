@@ -1594,6 +1594,14 @@ export const componentInventory = [
     "A number that rolls to its value instead of jumping; lands exactly, and never animates with motion off."
   ),
   component(
+    "Dialog",
+    "components/ui/dialog.tsx",
+    "UI primitives",
+    "primitive",
+    "reference",
+    "The small centred modal: portal, backdrop and panel with the shared enter/exit animation, plus title, description and footer."
+  ),
+  component(
     "Calendar",
     "components/ui/calendar.tsx",
     "UI primitives",
