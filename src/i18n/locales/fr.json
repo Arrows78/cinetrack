@@ -118,7 +118,25 @@
   "availability": {
     "alert": "Alerte de disponibilité",
     "disableAlert": "Désactiver l'alerte",
-    "notificationPermissionDenied": "Les notifications sont bloquées — activez-les dans les réglages système pour recevoir les alertes de disponibilité."
+    "notificationPermissionDenied": "Les notifications sont bloquées — activez-les dans les réglages système pour recevoir les alertes de disponibilité.",
+    "editProviders": "Choisir les services de streaming de l'alerte",
+    "editorTitle": "Alerte de disponibilité",
+    "editorDescription": "Choisissez les services de streaming à surveiller pour {{title}}. L'enregistrement active l'alerte.",
+    "editorScopeLabel": "Services de streaming à surveiller",
+    "editorSave": "Enregistrer l'alerte",
+    "editorSaveFailed": "Impossible d'enregistrer l'alerte. Réessayez.",
+    "mode": {
+      "any": "N'importe quel service de streaming",
+      "mine": "Mes services de streaming",
+      "custom": "Services précis"
+    },
+    "modeAnyDescription": "Soyez prévenu dès que le titre apparaît sur un service de streaming de votre région.",
+    "modeMineDescription_one": "Suit {{count}} service choisi dans les réglages.",
+    "modeMineDescription_other": "Suit {{count}} services choisis dans les réglages.",
+    "modeMineEmptyDescription": "Suit les services choisis dans les réglages. Vous n'en avez encore choisi aucun : pour l'instant, cela revient à n'importe quel service.",
+    "modeCustomDescription": "Choisissez les services à surveiller pour ce titre uniquement.",
+    "modeCustomGroupLabel": "Services de streaming précis",
+    "modeCustomNeedsOne": "Choisissez au moins un service."
   },
   "pages": {
     "notFound": "Page introuvable",

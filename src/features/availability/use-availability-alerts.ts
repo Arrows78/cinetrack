@@ -121,6 +121,20 @@ export function useAvailabilityAlert(
     queryFn: () => availabilityRepository.getAlert(media.id, media.mediaType),
     enabled: options?.enabled ?? true,
   });
+  const onAlertStored = (data: AvailabilityAlert | null) => {
+    client.setQueryData([...queryKeys.local.availabilityAlerts(profileId), media.mediaType, media.id], data);
+    void client.invalidateQueries({ queryKey: queryKeys.local.availabilityAlerts(profileId) });
+    void client.invalidateQueries({ queryKey: queryKeys.local.tracking(profileId) });
+    if (data) {
+      // Baseline for the new alert (see availabilityMonitor.seedBaseline);
+      // the lists refresh again once it is stored.
+      void availabilityMonitor.seedBaseline(data).then((seeded) => {
+        if (!seeded) return;
+        void client.invalidateQueries({ queryKey: queryKeys.local.availabilitySnapshots });
+        void client.invalidateQueries({ queryKey: queryKeys.local.tracking(profileId) });
+      });
+    }
+  };
   const mutation = useMutation({
     mutationFn: async () => {
       const previous = query.data;
@@ -131,20 +145,19 @@ export function useAvailabilityAlert(
       if (!alert && previous) availabilityMonitor.forgetBaseline(previous.id);
       return alert;
     },
-    onSuccess: (data) => {
-      client.setQueryData([...queryKeys.local.availabilityAlerts(profileId), media.mediaType, media.id], data);
-      void client.invalidateQueries({ queryKey: queryKeys.local.availabilityAlerts(profileId) });
-      void client.invalidateQueries({ queryKey: queryKeys.local.tracking(profileId) });
-      if (data) {
-        // Baseline for the new alert (see availabilityMonitor.seedBaseline);
-        // the lists refresh again once it is stored.
-        void availabilityMonitor.seedBaseline(data).then((seeded) => {
-          if (!seeded) return;
-          void client.invalidateQueries({ queryKey: queryKeys.local.availabilitySnapshots });
-          void client.invalidateQueries({ queryKey: queryKeys.local.tracking(profileId) });
-        });
-      }
-    },
+    onSuccess: onAlertStored,
   });
-  return { ...query, toggle: mutation.mutateAsync, isSaving: mutation.isPending };
+  // The editor's save: the alert is switched on with exactly this provider
+  // selection — created when there is none yet, updated in place otherwise.
+  const saveMutation = useMutation({
+    mutationFn: (selectedProviderIds: number[]) =>
+      availabilityRepository.setAlert(media, region, selectedProviderIds, true),
+    onSuccess: onAlertStored,
+  });
+  return {
+    ...query,
+    toggle: mutation.mutateAsync,
+    isSaving: mutation.isPending || saveMutation.isPending,
+    save: saveMutation.mutateAsync,
+  };
 }

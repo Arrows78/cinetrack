@@ -112,6 +112,20 @@ describe("AvailabilityAlertsPage", () => {
     expect(pendingHeading.parentElement).toHaveTextContent("Pending Series");
   });
 
+  it("names the scope a pending alert is waiting on when it has no provider list of its own", () => {
+    const mine = makeAlert({ id: "alert-mine", title: "Mine Movie", providerIds: [] });
+    const any = makeAlert({ id: "alert-any", title: "Any Movie", providerIds: [0] });
+    const custom = makeAlert({ id: "alert-custom", title: "Custom Movie", providerIds: [8, 119] });
+    mockStatus({
+      pending: [mine, any, custom].map((alert) => ({ alert, matchedProviderIds: [], available: false })),
+    });
+    render(<AvailabilityAlertsPage />);
+
+    expect(screen.getByText(/Mine Movie/).closest("a")).toHaveTextContent("My streaming services");
+    expect(screen.getByText(/Any Movie/).closest("a")).toHaveTextContent("Any streaming service");
+    expect(screen.getByText(/Custom Movie/).closest("a")).toHaveTextContent("Netflix, Prime Video");
+  });
+
   it("opens a confirm dialog on remove and removes the alert on confirm", () => {
     const alert = makeAlert({ id: "alert-1", title: "Dune" });
     mockStatus({ pending: [{ alert, matchedProviderIds: [], available: false }] });

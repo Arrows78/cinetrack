@@ -297,14 +297,14 @@ Relations: a profile creates `0..n` saved filters. Deleting the profile deletes 
 
 "Tell me when this title becomes available on this platform" — a profile can subscribe to a title for a region and a list of preferred platforms.
 
-| Column                            | Type | Notes                          |
-| --------------------------------- | ---- | ------------------------------ |
-| `uuid` **PK**                     | TEXT | public identifier of the row   |
-| `profile_id` `FK`                 | TEXT | → `profiles.uuid`              |
-| `media_id`, `media_type`, `title` | …    | which title the alert is about |
-| `region`, `provider_ids`          | TEXT | `provider_ids` as JSON         |
-| `enabled`                         | BOOL | defaults to true               |
-| `created_at`, `updated_at`        | TEXT | ISO dates                      |
+| Column                            | Type | Notes                                                                                                                                                                                                                                                                             |
+| --------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `uuid` **PK**                     | TEXT | public identifier of the row                                                                                                                                                                                                                                                      |
+| `profile_id` `FK`                 | TEXT | → `profiles.uuid`                                                                                                                                                                                                                                                                 |
+| `media_id`, `media_type`, `title` | …    | which title the alert is about                                                                                                                                                                                                                                                    |
+| `region`, `provider_ids`          | TEXT | `provider_ids` as JSON: `[]` follows the profile's own streaming services (any service while it has none), `[0]` is the reserved "any streaming service" id (`ANY_PROVIDER_ID` in `alert-providers.ts` — no TMDB provider has id 0), anything else is a set picked for this title |
+| `enabled`                         | BOOL | defaults to true                                                                                                                                                                                                                                                                  |
+| `created_at`, `updated_at`        | TEXT | ISO dates                                                                                                                                                                                                                                                                         |
 
 Written by `set_availability_alert(media, region, providerIds, enabled)`, a declaration of the wanted state rather than a toggle, so a retry or a double click cannot flip it back: `enabled = true` upserts (creates the row, or updates the title, region and providers of the existing one in place, same `uuid`; an identical call writes nothing, so queues no extra sync mutation), `enabled = false` deletes the row if there is one and is a no-op otherwise. `remove_availability_alert(id)` removes one by id.
 

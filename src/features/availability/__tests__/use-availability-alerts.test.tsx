@@ -220,6 +220,25 @@ describe("useAvailabilityAlert", () => {
     expect(invalidatedKeys).toContainEqual(queryKeys.local.tracking(DEFAULT_PROFILE_ID));
   });
 
+  it("saving the editor switches the alert on with the chosen providers, creating or updating it", async () => {
+    const { useAvailabilityAlert } = await import("../use-availability-alerts");
+    const { client, Wrapper } = createWrapper();
+    const setQueryDataSpy = vi.spyOn(client, "setQueryData");
+    getAlertMock.mockResolvedValue(alert);
+    const { result } = renderHook(() => useAvailabilityAlert(media, "FR", []), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.data).toEqual(alert));
+
+    await act(async () => {
+      await result.current.save([337, 119]);
+    });
+
+    // An alert already exists, and saving still asks for "on" — never a flip.
+    expect(setAlertMock).toHaveBeenLastCalledWith(media, "FR", [337, 119], true);
+    const perMediaKey = [...queryKeys.local.availabilityAlerts(DEFAULT_PROFILE_ID), media.mediaType, media.id];
+    expect(setQueryDataSpy).toHaveBeenCalledWith(perMediaKey, alert);
+    expect(seedBaselineMock).toHaveBeenCalledWith(alert);
+  });
+
   it("seeds the baseline snapshot when the toggle creates an alert, not when it removes one", async () => {
     const { useAvailabilityAlert } = await import("../use-availability-alerts");
     const { client, Wrapper } = createWrapper();

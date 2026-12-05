@@ -18,6 +18,7 @@ import {
   type AlertStatus,
 } from "@/features/availability/use-availability-alerts";
 import { PLATFORMS } from "@/shared/constants/discover";
+import { alertProviderMode } from "@/shared/utils/alert-providers";
 import { formatRelativeDate } from "@/shared/utils/format";
 import type { AvailabilityAlert } from "@/types/media";
 
@@ -32,7 +33,14 @@ function providerNames(providerIds: number[]): string[] {
 function AlertRow({ status, onRemove }: { status: AlertStatus; onRemove: () => void }) {
   const { t } = useTranslation();
   const { alert, matchedProviderIds, available } = status;
-  const names = providerNames(matchedProviderIds.length ? matchedProviderIds : alert.providerIds);
+  const mode = alertProviderMode(alert.providerIds);
+  // A pending alert has no match to name, so it says what it is waiting for:
+  // its own set, or — for the two scopes that aren't a list — the scope itself.
+  const names = matchedProviderIds.length
+    ? providerNames(matchedProviderIds)
+    : mode === "custom"
+      ? providerNames(alert.providerIds)
+      : [t(`availability.mode.${mode}`)];
   return (
     <Tile className="flex items-center justify-between gap-3 p-3">
       <Link

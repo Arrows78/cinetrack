@@ -118,7 +118,25 @@
   "availability": {
     "alert": "Availability alert",
     "disableAlert": "Disable alert",
-    "notificationPermissionDenied": "Notifications are blocked — enable them in your system settings to get availability alerts."
+    "notificationPermissionDenied": "Notifications are blocked — enable them in your system settings to get availability alerts.",
+    "editProviders": "Choose streaming services for the alert",
+    "editorTitle": "Availability alert",
+    "editorDescription": "Choose which streaming services to watch for {{title}}. Saving turns the alert on.",
+    "editorScopeLabel": "Streaming services to watch",
+    "editorSave": "Save alert",
+    "editorSaveFailed": "Couldn't save the alert. Try again.",
+    "mode": {
+      "any": "Any streaming service",
+      "mine": "My streaming services",
+      "custom": "Specific services"
+    },
+    "modeAnyDescription": "Get notified as soon as it appears on any streaming service in your region.",
+    "modeMineDescription_one": "Follows the {{count}} service you picked in Settings.",
+    "modeMineDescription_other": "Follows the {{count}} services you picked in Settings.",
+    "modeMineEmptyDescription": "Follows the services you pick in Settings. You haven't picked any yet, so for now it behaves like any service.",
+    "modeCustomDescription": "Pick the services to watch for on this title only.",
+    "modeCustomGroupLabel": "Specific streaming services",
+    "modeCustomNeedsOne": "Pick at least one service."
   },
   "pages": {
     "notFound": "Page not found",
