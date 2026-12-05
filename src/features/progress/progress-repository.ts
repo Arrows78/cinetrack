@@ -13,6 +13,7 @@ import type {
   MediaSummary,
   MediaType,
   Season,
+  StalledSeries,
   TrackedSeriesItem,
   ViewingEventNote,
 } from "@/types/media";
@@ -142,6 +143,11 @@ export const progressRepository = {
 
   async listTrackedSeries(): Promise<TrackedSeriesItem[]> {
     return invokeTypedCommand(progressCommands.listTrackedSeries);
+  },
+
+  /** Series being watched whose last episode was watched at or before the instant, most recently stalled first (Rust filters and orders). */
+  async listStalledSeries(lastWatchedAtOrBefore: string, limit: number): Promise<StalledSeries[]> {
+    return invokeTypedCommand(progressCommands.listStalledSeries, { lastWatchedAtOrBefore, limit });
   },
 
   // A no-op in Rust if the series isn't tracked yet or neither value

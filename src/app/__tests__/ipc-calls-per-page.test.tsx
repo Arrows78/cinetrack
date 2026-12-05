@@ -232,6 +232,7 @@ function localFixture(command: string, args: Record<string, unknown> | undefined
     case "list_planned_library_candidates":
     case "list_completed_library_candidates":
     case "list_stale_planned_library_items":
+    case "list_stalled_series":
     case "list_sync_outbox":
     case "list_sync_conflicts":
       return [];

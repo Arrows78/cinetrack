@@ -1,8 +1,9 @@
 use sqlx::{QueryBuilder, Sqlite, SqlitePool};
 
 use super::domain::regular_episodes_watched;
-use super::models::{EpisodeProgress, TrackedSeriesItem};
+use super::models::{EpisodeProgress, StalledSeries, StalledSeriesRow, TrackedSeriesItem};
 use crate::error::ApiError;
+use crate::library::LibraryItem;
 
 /// A caller-bounded batch (the rows of one screen), not "give me everything":
 /// the same guard `library::queries` puts on its batch-by-keys read.
@@ -201,4 +202,67 @@ pub(super) async fn list_tracked_series_impl(
             updated_at: row.updated_at,
         })
         .collect())
+}
+
+const STALLED_MIN_LIMIT: i64 = 1;
+const STALLED_MAX_LIMIT: i64 = 100;
+
+/// The series a profile is watching (library status `watching`) whose last
+/// regular episode was watched at or before `last_watched_at_or_before` (an
+/// ISO instant) — most recently stalled first, first `limit` of them.
+///
+/// The idle time runs from the latest watched episode (specials don't count,
+/// as everywhere else), and for a series with none from when it was started,
+/// then last touched: a show marked as being watched and never opened still
+/// counts as stalled once that long has passed. `julianday` rather than text
+/// order, so an instant written with an offset or without milliseconds (an
+/// import) is still placed correctly; the reported `last_watched_at` is the
+/// canonical form of that instant.
+pub(super) async fn list_stalled_series_impl(
+    pool: &SqlitePool,
+    profile_id: &str,
+    last_watched_at_or_before: &str,
+    limit: i64,
+) -> Result<Vec<StalledSeries>, ApiError> {
+    let limit = limit.clamp(STALLED_MIN_LIMIT, STALLED_MAX_LIMIT);
+    let rows: Vec<StalledSeriesRow> = sqlx::query_as(concat!(
+        "WITH last_watch AS (
+             SELECT series_id, MAX(julianday(watched_at)) AS last_julian
+             FROM episode_progress
+             WHERE profile_id = $1 AND ",
+        regular_episodes_watched!(""),
+        "
+               AND series_id IN (
+                   SELECT media_id FROM library_items
+                   WHERE profile_id = $1 AND media_type = 'series' AND status = 'watching'
+               )
+             GROUP BY series_id
+         ), idle AS (
+             SELECT li.*,
+                    strftime('%Y-%m-%dT%H:%M:%fZ', lw.last_julian) AS last_watched_at,
+                    COALESCE(lw.last_julian, julianday(li.started_at), julianday(li.updated_at)) AS idle_since
+             FROM library_items li
+             LEFT JOIN last_watch lw ON lw.series_id = li.media_id
+             WHERE li.profile_id = $1 AND li.media_type = 'series' AND li.status = 'watching'
+         )
+         SELECT * FROM idle
+         WHERE idle_since <= julianday($2)
+         ORDER BY idle_since DESC, media_id DESC
+         LIMIT $3"
+    ))
+    .bind(profile_id)
+    .bind(last_watched_at_or_before)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+    .map_err(ApiError::from)?;
+
+    rows.into_iter()
+        .map(|row| {
+            Ok(StalledSeries {
+                item: LibraryItem::try_from(row.library)?,
+                last_watched_at: row.last_watched_at,
+            })
+        })
+        .collect()
 }

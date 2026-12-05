@@ -1,12 +1,12 @@
 use sqlx::SqlitePool;
 
 use super::models::{
-    EpisodeHistoryInput, EpisodeInput, EpisodeProgress, MovieInput, SeriesInput, TrackedSeriesItem,
-    TrackedSeriesRefresh,
+    EpisodeHistoryInput, EpisodeInput, EpisodeProgress, MovieInput, SeriesInput, StalledSeries,
+    TrackedSeriesItem, TrackedSeriesRefresh,
 };
 use super::queries::{
     get_episode_progress_batch_impl, get_episode_progress_impl, is_movie_seen_impl,
-    list_seen_movie_ids_impl, list_tracked_series_impl,
+    list_seen_movie_ids_impl, list_stalled_series_impl, list_tracked_series_impl,
 };
 use super::repository::{
     apply_episodes_and_log_impl, refresh_tracked_series_status_impl, rewatch_movie_impl,
@@ -118,6 +118,15 @@ impl<'a> ProgressService<'a> {
     pub(super) async fn list_tracked_series(&self) -> Result<Vec<TrackedSeriesItem>, ApiError> {
         let profile_id = self.profile_id().await?;
         list_tracked_series_impl(self.pool, &profile_id).await
+    }
+
+    pub(super) async fn stalled_series(
+        &self,
+        last_watched_at_or_before: &str,
+        limit: i64,
+    ) -> Result<Vec<StalledSeries>, ApiError> {
+        let profile_id = self.profile_id().await?;
+        list_stalled_series_impl(self.pool, &profile_id, last_watched_at_or_before, limit).await
     }
 
     pub(super) async fn refresh_tracked_series_status(

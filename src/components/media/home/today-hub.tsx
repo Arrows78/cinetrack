@@ -1,10 +1,11 @@
 import { defaultPreferences } from "@/shared/constants/preferences-schema";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Clock, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
+import { toast } from "@/components/ui/use-toast";
 import { EmptyState } from "@/components/states/empty-state";
 import { PartialErrorState } from "@/components/states/partial-error-state";
 import { SectionHeader } from "@/components/media/primitives/section-header";
@@ -17,13 +18,15 @@ import { WatchTonightTeaserSection } from "@/components/media/home/watch-tonight
 import { PersonalizedRecommendationSection } from "@/components/media/home/personalized-recommendation-section";
 import { NeedsAttentionSection } from "@/components/media/home/needs-attention-section";
 import { selectBacklogSeries } from "@/components/media/home/select-backlog-series";
+import { selectStalledSeries } from "@/components/media/home/select-stalled-series";
 import { useTrackedSeries } from "@/features/progress/use-progress";
 import { summarizeCatchUpBacklog, useTodayHubEpisodes } from "@/features/progress/use-watch-next";
 import { formatWatchDurationBreakdown } from "@/shared/utils/format";
 import { useAvailabilityStatus } from "@/features/availability/use-availability-alerts";
 import { useWatchTonightPicks } from "@/features/watch-tonight/use-watch-tonight";
-import { useLibraryStatusCounts } from "@/features/library/use-library";
+import { useLibraryStatusCounts, useSetLibraryStatus } from "@/features/library/use-library";
 import { useStalePlannedItems } from "@/features/library/use-stale-planned-items";
+import { useStalledSeries } from "@/features/progress/use-stalled-series";
 import { usePreferences } from "@/features/preferences/use-preferences";
 import { useBecauseYouLiked } from "@/features/media/use-because-you-liked";
 import { useFavouriteGenreRail } from "@/components/media/detail/use-favourite-genre-rail";
@@ -63,6 +66,8 @@ export function TodayHub({ index, id }: { index: number; id?: string }) {
   // month, both computed in SQL.
   const libraryCounts = useLibraryStatusCounts();
   const stalePlanned = useStalePlannedItems(CARD_ROW_LIMIT);
+  const stalledSeries = useStalledSeries();
+  const libraryStatus = useSetLibraryStatus();
   const becauseYouLiked = useBecauseYouLiked();
   const favouriteGenreRail = useFavouriteGenreRail();
   const peopleYouWatch = usePeopleYouWatch();
@@ -72,6 +77,16 @@ export function TodayHub({ index, id }: { index: number; id?: string }) {
     [trackedSeries, episodes.results]
   );
   const stale = useMemo(() => stalePlanned.data ?? [], [stalePlanned.data]);
+  // A stalled series already has its own row, with the actions: it must not
+  // also show up as a plain backlog row.
+  const stalled = useMemo(
+    () => selectStalledSeries(stalledSeries.data ?? [], episodes.results),
+    [stalledSeries.data, episodes.results]
+  );
+  const backlogNotStalled = useMemo(() => {
+    const stalledIds = new Set(stalled.map(({ entry }) => entry.item.mediaId));
+    return backlog.filter(({ series }) => !stalledIds.has(series.seriesId));
+  }, [backlog, stalled]);
 
   const teaserItems = useMemo<Array<Movie | Series>>(
     () =>
@@ -103,7 +118,28 @@ export function TodayHub({ index, id }: { index: number; id?: string }) {
     if (stalePlanned.isError)
       logger.warn(`[today-hub] Stale planned titles failed: ${errorMessage(stalePlanned.error)}`);
   }, [stalePlanned.isError, stalePlanned.error]);
-  const hasPartialFailure = episodes.isError || availability.isError || watchTonight.isError || stalePlanned.isError;
+  useEffect(() => {
+    if (stalledSeries.isError) logger.warn(`[today-hub] Stalled series failed: ${errorMessage(stalledSeries.error)}`);
+  }, [stalledSeries.isError, stalledSeries.error]);
+  const hasPartialFailure =
+    episodes.isError || availability.isError || watchTonight.isError || stalePlanned.isError || stalledSeries.isError;
+
+  // The failure toast comes from the app-wide MutationCache handler; this only
+  // logs and keeps the rejection from escaping the click handler.
+  const moveStalledSeries: ComponentProps<typeof NeedsAttentionSection>["onSetStalledStatus"] = (item, status) => {
+    libraryStatus
+      .setStatus({ item, status })
+      .then(() =>
+        toast({
+          description: t(status === "paused" ? "home.needsAttentionPaused" : "home.needsAttentionDropped", {
+            title: item.title,
+          }),
+        })
+      )
+      .catch((error: unknown) => {
+        logger.error(`[today-hub] Moving ${item.title} to ${status} failed: ${errorMessage(error)}`);
+      });
+  };
 
   const hasRecommendationContent =
     (Boolean(becauseYouLiked.seedTitle) && becauseYouLiked.items.length > 0) ||
@@ -120,6 +156,7 @@ export function TodayHub({ index, id }: { index: number; id?: string }) {
     teaserItems.length > 0 ||
     hasRecommendationContent ||
     backlog.length > 0 ||
+    stalled.length > 0 ||
     stale.length > 0;
 
   // Distinguishes "brand new install, nothing tracked yet" from "caught up
@@ -187,7 +224,13 @@ export function TodayHub({ index, id }: { index: number; id?: string }) {
           favouriteGenreRail={favouriteGenreRail}
           peopleYouWatch={peopleYouWatch}
         />
-        <NeedsAttentionSection backlog={backlog.slice(0, CARD_ROW_LIMIT)} stale={stale.slice(0, CARD_ROW_LIMIT)} />
+        <NeedsAttentionSection
+          stalled={stalled.slice(0, CARD_ROW_LIMIT)}
+          backlog={backlogNotStalled.slice(0, CARD_ROW_LIMIT)}
+          stale={stale.slice(0, CARD_ROW_LIMIT)}
+          isUpdatingStalled={libraryStatus.isSaving}
+          onSetStalledStatus={moveStalledSeries}
+        />
         {hasPartialFailure ? <PartialErrorState message={t("home.todayHubPartialError")} /> : null}
       </Panel>
     </section>

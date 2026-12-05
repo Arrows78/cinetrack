@@ -304,10 +304,21 @@
     "watchTonightTeaserSubtitle": "Une suggestion rapide depuis votre liste à voir.",
     "watchTonightTeaserCta": "Choisir pour moi",
     "needsAttentionTitle": "Nécessite une action",
-    "needsAttentionSubtitle": "Un retard qui s'accumule, ou un titre ajouté puis oublié.",
+    "needsAttentionSubtitle": "Une série laissée de côté, un retard qui s'accumule, ou un titre ajouté puis oublié.",
     "needsAttentionBacklogBadge_one": "{{count}} épisode en attente",
     "needsAttentionBacklogBadge_other": "{{count}} épisodes en attente",
-    "needsAttentionStaleBadge": "Ajouté il y a {{days}} j"
+    "needsAttentionStaleBadge": "Ajouté il y a {{days}} j",
+    "needsAttentionStalledBadge": "Dernier vu il y a {{days}} j",
+    "needsAttentionStalledNeverBadge": "Commencée il y a {{days}} j, rien de vu",
+    "needsAttentionStalledWaiting_one": "{{count}} épisode en attente",
+    "needsAttentionStalledWaiting_other": "{{count}} épisodes en attente",
+    "needsAttentionResume": "Reprendre {{episode}}",
+    "needsAttentionPause": "Mettre en pause",
+    "needsAttentionPauseAria": "Mettre {{title}} en pause",
+    "needsAttentionDrop": "Abandonner",
+    "needsAttentionDropAria": "Abandonner {{title}}",
+    "needsAttentionPaused": "{{title}} est en pause. Vous pouvez le modifier depuis sa page.",
+    "needsAttentionDropped": "{{title}} est abandonnée. Vous pouvez le modifier depuis sa page."
   },
   "history": {
     "recentActivity": "Activité récente",

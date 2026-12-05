@@ -252,8 +252,7 @@ CineTrack aims to become a **private, local-first home for movie and TV tracking
 Next up (P1):
 
 - watch-date backfilling and editing past watches;
-- a provider-aware availability alert editor;
-- richer recommendation feedback and Watch Tonight reasons;
+- richer recommendation feedback;
 - Letterboxd, Trakt, and IMDb imports, plus CSV exports.
 
 ## 🙌 Contributing

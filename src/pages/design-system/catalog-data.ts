@@ -647,7 +647,15 @@ export const componentInventory = [
     "Media",
     "feature",
     "reference",
-    "Creates or removes an alert for provider availability."
+    "Creates or removes an alert for provider availability, and opens its provider editor."
+  ),
+  component(
+    "AvailabilityAlertEditorDialog",
+    "components/media/detail/availability-alert-editor-dialog.tsx",
+    "Media",
+    "feature",
+    "reference",
+    "Dialog choosing which streaming services an alert waits for: any service, your own, or a custom set."
   ),
   component(
     "ExportSeriesButton",
@@ -759,7 +767,15 @@ export const componentInventory = [
     "Media",
     "feature",
     "reference",
-    "Today Hub card surfacing episode backlogs and long-forgotten planned library items."
+    "Today Hub card surfacing stalled series, episode backlogs and long-forgotten planned library items."
+  ),
+  component(
+    "StalledSeriesTile",
+    "components/media/home/stalled-series-tile.tsx",
+    "Media",
+    "feature",
+    "reference",
+    "Needs-attention row for a series that went quiet, with resume, pause and drop in one click."
   ),
   component(
     "CollectionProgressPanel",
@@ -784,6 +800,14 @@ export const componentInventory = [
     "pattern",
     "reference",
     "Summarizes an episode and exposes watch-state actions."
+  ),
+  component(
+    "EpisodeAirAndWatchDates",
+    "components/media/tracking/episode-air-and-watch-dates.tsx",
+    "Media",
+    "pattern",
+    "reference",
+    "An episode's date line: the air date, and once watched the watch date with the catch-up gap."
   ),
   component(
     "FilterBar",

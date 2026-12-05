@@ -304,10 +304,21 @@
     "watchTonightTeaserSubtitle": "A quick pick from your watchlist.",
     "watchTonightTeaserCta": "Choose for me",
     "needsAttentionTitle": "Needs your attention",
-    "needsAttentionSubtitle": "A backlog piling up, or a title you added and forgot about.",
+    "needsAttentionSubtitle": "A series gone quiet, a backlog piling up, or a title you added and forgot about.",
     "needsAttentionBacklogBadge_one": "{{count}} episode waiting",
     "needsAttentionBacklogBadge_other": "{{count}} episodes waiting",
-    "needsAttentionStaleBadge": "Added {{days}}d ago"
+    "needsAttentionStaleBadge": "Added {{days}}d ago",
+    "needsAttentionStalledBadge": "Last watched {{days}}d ago",
+    "needsAttentionStalledNeverBadge": "Started {{days}}d ago, nothing watched",
+    "needsAttentionStalledWaiting_one": "{{count}} episode waiting",
+    "needsAttentionStalledWaiting_other": "{{count}} episodes waiting",
+    "needsAttentionResume": "Resume {{episode}}",
+    "needsAttentionPause": "Pause",
+    "needsAttentionPauseAria": "Pause {{title}}",
+    "needsAttentionDrop": "Drop",
+    "needsAttentionDropAria": "Drop {{title}}",
+    "needsAttentionPaused": "{{title}} is paused. You can change that from its page.",
+    "needsAttentionDropped": "{{title}} is dropped. You can change that from its page."
   },
   "history": {
     "recentActivity": "Recent activity",

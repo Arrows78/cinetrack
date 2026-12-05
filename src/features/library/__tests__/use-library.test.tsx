@@ -3,6 +3,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import type { LibraryListParams, LibraryPage, LibraryPatch } from "@/features/library/library-repository";
+import { DEFAULT_PROFILE_ID } from "@/shared/constants/profile";
+import { queryKeys } from "@/shared/constants/query-keys";
 import type { LibraryItem, MediaSummary } from "@/types/media";
 
 const media: MediaSummary = {
@@ -68,11 +70,18 @@ vi.mock("@/features/library/library-repository", () => ({
   },
 }));
 
-function createWrapper() {
+function createClientWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return function Wrapper({ children }: PropsWithChildren) {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return {
+    client,
+    Wrapper: function Wrapper({ children }: PropsWithChildren) {
+      return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    },
   };
+}
+
+function createWrapper() {
+  return createClientWrapper().Wrapper;
 }
 
 describe("useLibrary", () => {
@@ -208,6 +217,66 @@ describe("useRefreshLibraryCatalogMetadata", () => {
     });
 
     expect(refreshCatalogMetadataMock).toHaveBeenCalledWith(7, "movie", 2024, 7.5);
+  });
+});
+
+describe("useSetLibraryStatus", () => {
+  const stalledItem = {
+    id: "l1",
+    profileId: "default",
+    mediaId: 7,
+    mediaType: "series",
+    title: "Severance",
+    posterPath: "/poster.jpg",
+    backdropPath: "/backdrop.jpg",
+    year: 2022,
+    rating: 8.7,
+    genres: ["Drama"],
+    status: "watching",
+  } as LibraryItem;
+
+  beforeEach(() => {
+    items = [stalledItem];
+    saveMock.mockClear();
+  });
+
+  it("saves only the status, describing the title with the library row's own values", async () => {
+    const { useSetLibraryStatus } = await import("../use-library");
+    const { result } = renderHook(() => useSetLibraryStatus(), { wrapper: createWrapper() });
+
+    await act(async () => {
+      await result.current.setStatus({ item: stalledItem, status: "paused" });
+    });
+
+    expect(saveMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 7,
+        mediaType: "series",
+        title: "Severance",
+        posterPath: "/poster.jpg",
+        backdropPath: "/backdrop.jpg",
+        year: 2022,
+        rating: 8.7,
+        genres: ["Drama"],
+      }),
+      { status: "paused" }
+    );
+  });
+
+  it("refreshes the title's own entry and everything a status move reaches", async () => {
+    const { useSetLibraryStatus } = await import("../use-library");
+    const { client, Wrapper } = createClientWrapper();
+    const invalidateSpy = vi.spyOn(client, "invalidateQueries");
+    const { result } = renderHook(() => useSetLibraryStatus(), { wrapper: Wrapper });
+
+    await act(async () => {
+      await result.current.setStatus({ item: stalledItem, status: "dropped" });
+    });
+
+    const keys = invalidateSpy.mock.calls.map((call) => call[0]?.queryKey);
+    expect(keys).toContainEqual(queryKeys.local.libraryItem(DEFAULT_PROFILE_ID, "series", 7));
+    expect(keys).toContainEqual(queryKeys.local.library(DEFAULT_PROFILE_ID));
+    expect(keys).toContainEqual(queryKeys.local.libraryPage(DEFAULT_PROFILE_ID));
   });
 });
 

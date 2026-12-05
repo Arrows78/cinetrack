@@ -2,8 +2,8 @@ use sqlx::SqlitePool;
 use tauri::State;
 
 use super::models::{
-    EpisodeHistoryInput, EpisodeInput, EpisodeProgress, MovieInput, SeriesInput, TrackedSeriesItem,
-    TrackedSeriesRefresh,
+    EpisodeHistoryInput, EpisodeInput, EpisodeProgress, MovieInput, SeriesInput, StalledSeries,
+    TrackedSeriesItem, TrackedSeriesRefresh,
 };
 use super::service::ProgressService;
 use crate::diagnostics::timed;
@@ -120,6 +120,23 @@ pub async fn list_tracked_series(
     timed("list_tracked_series", async {
         ProgressService::new(pool.inner())
             .list_tracked_series()
+            .await
+    })
+    .await
+}
+
+/// Series being watched whose last episode was watched at or before
+/// `last_watched_at_or_before` (an ISO instant), most recently stalled first —
+/// the Today Hub's stalled-series nudge.
+#[tauri::command]
+pub async fn list_stalled_series(
+    last_watched_at_or_before: String,
+    limit: i64,
+    pool: State<'_, SqlitePool>,
+) -> Result<Vec<StalledSeries>, ApiError> {
+    timed("list_stalled_series", async {
+        ProgressService::new(pool.inner())
+            .stalled_series(&last_watched_at_or_before, limit)
             .await
     })
     .await

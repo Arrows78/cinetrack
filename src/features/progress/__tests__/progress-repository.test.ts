@@ -275,6 +275,18 @@ describe("progressRepository", () => {
     expect(invokeMock).toHaveBeenCalledWith("list_tracked_series", undefined);
   });
 
+  it("listStalledSeries() invokes list_stalled_series with the cutoff instant and limit and passes the result through", async () => {
+    const stalled = [{ item: { mediaId: 7 }, lastWatchedAt: "2026-03-12T21:45:10.250Z" }];
+    invokeMock.mockResolvedValueOnce(stalled);
+    const { progressRepository } = await import("../progress-repository");
+
+    await expect(progressRepository.listStalledSeries("2026-05-01T00:00:00.000Z", 50)).resolves.toEqual(stalled);
+    expect(invokeMock).toHaveBeenCalledWith("list_stalled_series", {
+      lastWatchedAtOrBefore: "2026-05-01T00:00:00.000Z",
+      limit: 50,
+    });
+  });
+
   it("refreshTrackedSeriesStatus() invokes refresh_tracked_series_status with seriesId/status, defaulting totalEpisodes to null", async () => {
     invokeMock.mockResolvedValueOnce(undefined);
     const { progressRepository } = await import("../progress-repository");

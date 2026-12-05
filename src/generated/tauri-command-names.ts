@@ -41,6 +41,7 @@ export const tauriCommandNames = [
   "get_episode_progress_batch",
   "toggle_episodes_watched",
   "list_tracked_series",
+  "list_stalled_series",
   "refresh_tracked_series_status",
   "refresh_tracked_series_statuses",
   "set_episode_rating",

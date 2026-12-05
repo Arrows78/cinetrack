@@ -5,6 +5,7 @@ import type {
   HistoryAction,
   MediaSummary,
   MediaType,
+  StalledSeries,
   TrackedSeriesItem,
   ViewingEventNote,
 } from "@/types/media";
@@ -67,6 +68,11 @@ type RefreshTrackedSeriesStatusArgs = SeriesIdArgs & {
   totalEpisodes: number | null;
 };
 
+type StalledSeriesArgs = {
+  lastWatchedAtOrBefore: string;
+  limit: number;
+};
+
 type SetEpisodeRatingArgs = SeriesIdArgs & {
   episodeId: number;
   rating: number | null;
@@ -86,6 +92,7 @@ export const progressCommands = {
   getEpisodeProgressBatch: defineCommand<SeriesIdsArgs, EpisodeProgress[]>("get_episode_progress_batch"),
   toggleEpisodesWatched: defineCommand<ToggleEpisodesWatchedArgs, number>("toggle_episodes_watched"),
   listTrackedSeries: defineCommand<undefined, TrackedSeriesItem[]>("list_tracked_series"),
+  listStalledSeries: defineCommand<StalledSeriesArgs, StalledSeries[]>("list_stalled_series"),
   refreshTrackedSeriesStatus: defineCommand<RefreshTrackedSeriesStatusArgs, void>("refresh_tracked_series_status"),
   refreshTrackedSeriesStatuses: defineCommand<{ refreshes: TrackedSeriesStatusRefresh[] }, number[]>(
     "refresh_tracked_series_statuses"

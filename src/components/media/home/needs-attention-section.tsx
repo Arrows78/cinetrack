@@ -5,17 +5,40 @@ import { Badge } from "@/components/ui/badge";
 import { Tile } from "@/components/ui/tile";
 import { SectionHeader } from "@/components/media/primitives/section-header";
 import type { BacklogSeries } from "@/components/media/home/select-backlog-series";
+import { StalledSeriesTile } from "@/components/media/home/stalled-series-tile";
+import type { StalledNudge } from "@/components/media/home/select-stalled-series";
 import type { StaleLibraryItem } from "@/features/library/use-stale-planned-items";
+import type { LibraryItem, LibraryStatus } from "@/types/media";
 
-/** Today Hub's "Éléments nécessitant une action" card — episode backlogs and forgotten planned items. */
-export function NeedsAttentionSection({ backlog, stale }: { backlog: BacklogSeries[]; stale: StaleLibraryItem[] }) {
+/** Today Hub's "Éléments nécessitant une action" card — stalled series, episode backlogs and forgotten planned items. */
+export function NeedsAttentionSection({
+  stalled,
+  backlog,
+  stale,
+  onSetStalledStatus,
+  isUpdatingStalled,
+}: {
+  stalled: StalledNudge[];
+  backlog: BacklogSeries[];
+  stale: StaleLibraryItem[];
+  onSetStalledStatus: (item: LibraryItem, status: Extract<LibraryStatus, "paused" | "dropped">) => void;
+  isUpdatingStalled: boolean;
+}) {
   const { t } = useTranslation();
-  if (!backlog.length && !stale.length) return null;
+  if (!stalled.length && !backlog.length && !stale.length) return null;
 
   return (
     <div>
       <SectionHeader title={t("home.needsAttentionTitle")} subtitle={t("home.needsAttentionSubtitle")} size="sub" />
       <div className="grid gap-2 lg:grid-cols-2">
+        {stalled.map((nudge) => (
+          <StalledSeriesTile
+            key={`stalled-${nudge.entry.item.mediaId}`}
+            nudge={nudge}
+            disabled={isUpdatingStalled}
+            onSetStatus={(status) => onSetStalledStatus(nudge.entry.item, status)}
+          />
+        ))}
         {backlog.map(({ series, remaining }) => (
           <Tile
             asChild

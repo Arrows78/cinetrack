@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import i18n from "@/i18n";
 import { TodayHub } from "../today-hub";
@@ -33,9 +33,19 @@ vi.mock("@/features/watch-tonight/use-watch-tonight", () => ({
 }));
 
 const libraryCountsMock = vi.fn();
+const setStatusMock = vi.fn();
 vi.mock("@/features/library/use-library", () => ({
   useLibraryStatusCounts: () => libraryCountsMock(),
+  useSetLibraryStatus: () => ({ setStatus: setStatusMock, isSaving: false }),
 }));
+
+const stalledSeriesMock = vi.fn();
+vi.mock("@/features/progress/use-stalled-series", () => ({
+  useStalledSeries: () => stalledSeriesMock(),
+}));
+
+const toastMock = vi.fn();
+vi.mock("@/components/ui/use-toast", () => ({ toast: (...args: unknown[]) => toastMock(...args) }));
 
 const stalePlannedMock = vi.fn();
 const stalePlannedLimitSpy = vi.fn();
@@ -107,8 +117,29 @@ vi.mock("@/components/media/home/needs-attention-section", async () => {
   const actual = await vi.importActual<typeof NeedsAttentionModule>("../needs-attention-section");
   return {
     ...actual,
-    NeedsAttentionSection: ({ backlog, stale }: { backlog: unknown[]; stale: unknown[] }) => (
-      <div data-testid="needs-attention" data-backlog={backlog.length} data-stale={stale.length} />
+    NeedsAttentionSection: ({
+      stalled,
+      backlog,
+      stale,
+      onSetStalledStatus,
+    }: {
+      stalled: Array<{ entry: { item: { title: string } } }>;
+      backlog: unknown[];
+      stale: unknown[];
+      onSetStalledStatus: (item: unknown, status: "paused" | "dropped") => void;
+    }) => (
+      <div
+        data-testid="needs-attention"
+        data-stalled={stalled.length}
+        data-backlog={backlog.length}
+        data-stale={stale.length}
+      >
+        {stalled.map(({ entry }) => (
+          <button key={entry.item.title} type="button" onClick={() => onSetStalledStatus(entry.item, "paused")}>
+            pause {entry.item.title}
+          </button>
+        ))}
+      </div>
     ),
   };
 });
@@ -132,6 +163,9 @@ describe("TodayHub", () => {
     libraryCountsMock.mockReset().mockReturnValue(counts());
     stalePlannedMock.mockReset().mockReturnValue({ data: [], isError: false, error: null });
     stalePlannedLimitSpy.mockReset();
+    stalledSeriesMock.mockReset().mockReturnValue({ data: [], isError: false, error: null });
+    setStatusMock.mockReset().mockResolvedValue(undefined);
+    toastMock.mockReset();
     preferencesMock.mockReset().mockReturnValue({ data: undefined });
     becauseYouLikedMock.mockReset().mockReturnValue({ seedTitle: null, items: [] });
     favouriteGenreRailMock.mockReset().mockReturnValue({ genre: null, items: [] });
@@ -315,5 +349,100 @@ describe("TodayHub", () => {
     render(<TodayHub index={1} />);
 
     expect(screen.getByText(i18n.t("home.todayHubPartialError"))).toBeInTheDocument();
+  });
+
+  describe("stalled series", () => {
+    const series = { seriesId: 7, title: "Severance", totalEpisodes: 18, watchedEpisodes: 9 };
+    const stalledEntry = {
+      item: { mediaId: 7, mediaType: "series", title: "Severance", status: "watching" },
+      daysIdle: 40,
+      everWatched: true,
+    };
+    const resolved = (remaining: number) => ({
+      series,
+      nextEpisode: { id: 900, seasonNumber: 1, episodeNumber: 5 },
+      remaining,
+      isLoading: false,
+      isError: false,
+    });
+
+    it("renders needs-attention for a stalled series that has an aired episode waiting", () => {
+      trackedSeriesMock.mockReturnValue({ data: [series] });
+      episodesMock.mockReturnValue({ ...emptyEpisodes(), results: [resolved(2)] });
+      stalledSeriesMock.mockReturnValue({ data: [stalledEntry], isError: false, error: null });
+      render(<TodayHub index={1} />);
+
+      expect(screen.getByTestId("needs-attention")).toHaveAttribute("data-stalled", "1");
+    });
+
+    it("leaves out a stalled series with no aired episode waiting — it is paused by its schedule, not by the viewer", () => {
+      trackedSeriesMock.mockReturnValue({ data: [series] });
+      episodesMock.mockReturnValue({
+        ...emptyEpisodes(),
+        results: [{ series, nextEpisode: null, remaining: 0, isLoading: false, isError: false }],
+      });
+      stalledSeriesMock.mockReturnValue({ data: [stalledEntry], isError: false, error: null });
+      const { container } = render(<TodayHub index={1} />);
+
+      expect(container).toBeEmptyDOMElement();
+    });
+
+    it("shows a series that is both stalled and backlogged once, as stalled", () => {
+      trackedSeriesMock.mockReturnValue({ data: [series] });
+      episodesMock.mockReturnValue({ ...emptyEpisodes(), results: [resolved(5)] });
+      stalledSeriesMock.mockReturnValue({ data: [stalledEntry], isError: false, error: null });
+      render(<TodayHub index={1} />);
+
+      const section = screen.getByTestId("needs-attention");
+      expect(section).toHaveAttribute("data-stalled", "1");
+      expect(section).toHaveAttribute("data-backlog", "0");
+    });
+
+    it("keeps the backlog row of a series that is backlogged but not stalled", () => {
+      trackedSeriesMock.mockReturnValue({ data: [series] });
+      episodesMock.mockReturnValue({ ...emptyEpisodes(), results: [resolved(5)] });
+      render(<TodayHub index={1} />);
+
+      const section = screen.getByTestId("needs-attention");
+      expect(section).toHaveAttribute("data-stalled", "0");
+      expect(section).toHaveAttribute("data-backlog", "1");
+    });
+
+    it("pauses the series on one click, then says so", async () => {
+      trackedSeriesMock.mockReturnValue({ data: [series] });
+      episodesMock.mockReturnValue({ ...emptyEpisodes(), results: [resolved(2)] });
+      stalledSeriesMock.mockReturnValue({ data: [stalledEntry], isError: false, error: null });
+      render(<TodayHub index={1} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "pause Severance" }));
+
+      await waitFor(() => expect(setStatusMock).toHaveBeenCalledWith({ item: stalledEntry.item, status: "paused" }));
+      await waitFor(() =>
+        expect(toastMock).toHaveBeenCalledWith({
+          description: i18n.t("home.needsAttentionPaused", { title: "Severance" }),
+        })
+      );
+    });
+
+    it("says nothing, but logs, when the status move fails — the failure toast is the app-wide handler's", async () => {
+      trackedSeriesMock.mockReturnValue({ data: [series] });
+      episodesMock.mockReturnValue({ ...emptyEpisodes(), results: [resolved(2)] });
+      stalledSeriesMock.mockReturnValue({ data: [stalledEntry], isError: false, error: null });
+      setStatusMock.mockRejectedValue(new Error("ipc down"));
+      render(<TodayHub index={1} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "pause Severance" }));
+
+      await waitFor(() => expect(setStatusMock).toHaveBeenCalled());
+      await Promise.resolve();
+      expect(toastMock).not.toHaveBeenCalled();
+    });
+
+    it("tells the user when the stalled series failed to load", () => {
+      stalledSeriesMock.mockReturnValue({ data: undefined, isError: true, error: new Error("boom") });
+      render(<TodayHub index={1} />);
+
+      expect(screen.getByText(i18n.t("home.todayHubPartialError"))).toBeInTheDocument();
+    });
   });
 });

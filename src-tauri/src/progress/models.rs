@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::history::HistoryAction;
+use crate::library::{LibraryItem, LibraryRow};
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -92,6 +93,27 @@ pub struct TrackedSeriesItem {
     pub status: Option<String>,
     pub created_at: String,
     pub updated_at: String,
+}
+
+/// A series the profile is watching whose last watched episode is long past —
+/// the Today Hub's "stalled" nudge. `last_watched_at` is that episode's watch
+/// time, `None` when no episode was ever watched (the series was only marked
+/// as being watched); the idle time is then counted from when it was started.
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "export-bindings", ts(export))]
+pub struct StalledSeries {
+    pub item: LibraryItem,
+    pub last_watched_at: Option<String>,
+}
+
+/// One row of the stalled-series read: the library row plus the watch time
+/// that decided it.
+#[derive(sqlx::FromRow)]
+pub(super) struct StalledSeriesRow {
+    #[sqlx(flatten)]
+    pub(super) library: LibraryRow,
+    pub(super) last_watched_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -5,7 +5,14 @@ import { invalidationKeys } from "@/shared/constants/invalidation";
 import { queryKeys } from "@/shared/constants/query-keys";
 import { invalidateAfterWrite, useInvalidatingMutation } from "@/shared/lib/query-mutation";
 import { mediaKey } from "@/shared/utils/media-key";
-import type { LibraryFilterParams, LibraryMediaKey, LibraryStatus, MediaSummary, MediaType } from "@/types/media";
+import type {
+  LibraryFilterParams,
+  LibraryItem,
+  LibraryMediaKey,
+  LibraryStatus,
+  MediaSummary,
+  MediaType,
+} from "@/types/media";
 
 export function useLibrary(options?: { enabled?: boolean; mediaType?: MediaType }) {
   const profileId = useActiveProfileId();
@@ -255,4 +262,40 @@ export function useLibraryQuickToggle(options?: { suppressErrorToast?: boolean }
     forceRemove: forceRemove.mutateAsync,
     isSaving: addPlanned.isPending || removeIfPlanned.isPending || forceRemove.isPending,
   };
+}
+
+// What the save command reads of a title already in the library: enough to
+// find the row (and, were it gone, recreate it as it was) — never a new
+// poster, year or rating, since every one is the row's own value.
+function summaryOfLibraryItem(item: LibraryItem): MediaSummary {
+  return {
+    id: item.mediaId,
+    mediaType: item.mediaType,
+    title: item.title,
+    overview: "",
+    posterPath: item.posterPath,
+    backdropPath: item.backdropPath,
+    year: item.year,
+    rating: item.rating,
+    genres: item.genres,
+    cast: [],
+  };
+}
+
+/**
+ * A one-click status move for a title already in the library — the Today
+ * Hub's stalled-series pause/drop — without a `useLibraryItem` (and its read)
+ * per row. A manual choice, like picking the status in the library editor.
+ */
+export function useSetLibraryStatus() {
+  const profileId = useActiveProfileId();
+  const mutation = useInvalidatingMutation(
+    ({ item, status }: { item: LibraryItem; status: LibraryStatus }) =>
+      libraryRepository.save(summaryOfLibraryItem(item), { status }),
+    (_saved, { item }) => [
+      queryKeys.local.libraryItem(profileId, item.mediaType, item.mediaId),
+      ...invalidationKeys.libraryStatus(profileId),
+    ]
+  );
+  return { setStatus: mutation.mutateAsync, isSaving: mutation.isPending };
 }

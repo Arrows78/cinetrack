@@ -174,7 +174,7 @@ describe("AvailabilityAlertButton", () => {
     expect(button).toHaveAttribute("aria-busy", "true");
   });
 
-  it("passes preferences region/providers through to useAvailabilityAlert, falling back to defaults when absent", () => {
+  it('passes the preferred region to useAvailabilityAlert, falling back to the default when absent, and always creates on "my services"', () => {
     usePreferencesMock.mockReturnValue({ data: undefined });
     const media = makeMedia({ id: 7 });
     render(<AvailabilityAlertButton media={media} />);
@@ -185,6 +185,7 @@ describe("AvailabilityAlertButton", () => {
     usePreferencesMock.mockReturnValue({ data: { region: "FR", preferredProviderIds: [8, 9] } });
     render(<AvailabilityAlertButton media={media} />);
 
-    expect(useAvailabilityAlertMock).toHaveBeenCalledWith(media, "FR", [8, 9]);
+    // The profile's services are followed, not copied into the alert.
+    expect(useAvailabilityAlertMock).toHaveBeenCalledWith(media, "FR", []);
   });
 });

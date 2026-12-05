@@ -10,7 +10,7 @@ The complete feature list. The [README](../README.md#-features) carries the shor
 - View detailed media pages with synopses, cast members, genres, status, trailers, recommendations, streaming availability by region, and — for movies that belong to one — franchise/collection progress with an action to add every missing entry to your library.
 - Personalised "from directors you watch most" and "more with actors you like" rails, built from your own completed library.
 - Hide already-watched titles from Discover and Watch Tonight with a persistent toggle, and dismiss any suggestion as "Not interested" (restorable later from Settings → Hidden titles).
-- Watch Tonight explains its picks ("Because you often watch…", highly rated) and favours titles already planned in your library.
+- Watch Tonight explains its picks ("Because you liked Arrival", "Because you often watch…", "Available on Netflix", highly rated, "Under 2 hours") and favours titles already planned in your library; "Surprise me from my library" keeps every pick inside it, never falling back to the catalogue.
 
 ### Organise
 
@@ -20,7 +20,7 @@ The complete feature list. The [README](../README.md#-features) carries the shor
 - Mark films as watched or unwatched, rate and tag titles, and mark favourites.
 - Library statuses follow what you watch: a film is completed when seen and back to planned when not, a series starts with its first episode and completes once it has ended and every episode is watched (and goes back down when you un-mark one), and watching resumes a paused or dropped series. Pick a status by hand and it stays; choose "Automatic" to hand it back to your viewing. See [`library-status.md`](library-status.md).
 - Review recent actions in a local activity timeline, filter it by date, and undo an entry.
-- See what needs attention on the home page: planned titles left untouched for a while, and titles that just became available on your services.
+- See what needs attention on the home page: series you stopped watching for several weeks (resume, pause or drop in one click), a backlog piling up, planned titles left untouched for a while, and titles that just became available on your services.
 - Export a single series or list as JSON, or share a title's link from its page.
 - Manage multiple profiles, each with its own library and history — switch, create, or remove local-only profiles freely offline; with optional Clerk sign-in configured (see the Personalise section below), a profile can also be linked to an account so it's only reachable by that account. Local profiles can pick an avatar and colour, be renamed, and be protected by an optional PIN.
 - Import a TV Time GDPR export (watched episodes and movies with their original dates, plus the to-watch list) as a one-time bulk migration.
@@ -33,7 +33,7 @@ The complete feature list. The [README](../README.md#-features) carries the shor
 - View overall and season-by-season progress, including an explicit "Up to date" state for shows where every currently aired episode has been watched, and how much viewing time is left to catch up — per series, and in total on the home page and in Stats. Progress counts only episodes that have aired, so a series you're caught up on reads as such even when more are announced.
 - When you mark a later episode, get offered to mark the earlier ones too; turn on spoiler protection to hide titles and synopses of episodes you haven't seen.
 - Quickly resume series already in progress from the home page.
-- Get notified when a release date or new episode is coming up via the calendar — with relative countdown chips and a compact weekly agenda on the home page — and set streaming-availability alerts.
+- Get notified when a release date or new episode is coming up via the calendar — with relative countdown chips and a compact weekly agenda on the home page — and set streaming-availability alerts — for any streaming service, your own, or a set picked per title.
 
 ### Personalise
 
