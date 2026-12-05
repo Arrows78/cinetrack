@@ -1562,6 +1562,14 @@ export const componentInventory = [
     "Creates semantic horizontal or vertical separation."
   ),
   component(
+    "RadioGroup",
+    "components/ui/radio-group.tsx",
+    "UI primitives",
+    "primitive",
+    "reference",
+    "Single choice among a few options that each need an explanation, as selectable cards with arrow-key navigation."
+  ),
+  component(
     "SettingToggle",
     "components/ui/setting-toggle.tsx",
     "UI primitives",

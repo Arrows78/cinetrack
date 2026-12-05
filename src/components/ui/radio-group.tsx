@@ -1,0 +1,96 @@
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { cn } from "@/shared/lib/cn";
+
+export interface RadioGroupOption<TValue extends string> {
+  value: TValue;
+  label: ReactNode;
+  /** Supporting line under the label — what choosing this option means. */
+  description?: ReactNode;
+}
+
+/**
+ * A single choice among a few options that each deserve an explanation — a
+ * scope, a mode — as a group of selectable cards. For an on/off preference use
+ * `SettingToggle`; for a long list use `Select`.
+ *
+ * Follows the WAI-ARIA radio group pattern: one tab stop (the selected option,
+ * or the first when none is), arrow keys move the choice, Home/End jump to the
+ * ends. The group needs a name (`label`), like any form control.
+ */
+export function RadioGroup<TValue extends string>({
+  label,
+  value,
+  onValueChange,
+  options,
+  disabled = false,
+  className,
+}: {
+  label: string;
+  value: TValue;
+  onValueChange: (value: TValue) => void;
+  options: ReadonlyArray<RadioGroupOption<TValue>>;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectedIndex = options.findIndex((option) => option.value === value);
+  const tabStopIndex = selectedIndex >= 0 ? selectedIndex : 0;
+
+  const move = (to: number) => {
+    const target = options[(to + options.length) % options.length];
+    if (!target) return;
+    onValueChange(target.value);
+    refs.current[(to + options.length) % options.length]?.focus();
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowRight":
+        event.preventDefault();
+        return move(index + 1);
+      case "ArrowUp":
+      case "ArrowLeft":
+        event.preventDefault();
+        return move(index - 1);
+      case "Home":
+        event.preventDefault();
+        return move(0);
+      case "End":
+        event.preventDefault();
+        return move(options.length - 1);
+    }
+  };
+
+  return (
+    <div role="radiogroup" aria-label={label} className={cn("grid gap-2", className)}>
+      {options.map((option, index) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            ref={(node) => {
+              refs.current[index] = node;
+            }}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            tabIndex={index === tabStopIndex ? 0 : -1}
+            disabled={disabled}
+            onClick={() => onValueChange(option.value)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+            className={cn(
+              "cursor-pointer rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
+              selected ? "border-primary bg-primary/[0.06]" : "border-border hover:bg-foreground/[0.04]"
+            )}
+          >
+            <span className="block text-body-sm font-semibold">{option.label}</span>
+            {option.description ? (
+              <span className="mt-0.5 block text-caption text-muted-foreground">{option.description}</span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

@@ -170,6 +170,8 @@ Use `asChild` to preserve link semantics for navigation while reusing the visual
 
 `Input`, `Select`, and `Textarea` share border, focus, disabled, and `aria-invalid` treatment. Labels, helper messages, and errors are composed at the form level and must be programmatically associated with the control.
 
+`RadioGroup` is the single-choice control for a few options that each need a sentence of explanation (an alert's scope, a mode); it is a named `radiogroup` with a single tab stop and arrow-key navigation. An on/off preference is a `SettingToggle`, a long list a `Select`.
+
 Do not use placeholder text as the only label. Error copy should explain the problem and how to correct it.
 
 ### Status and metadata

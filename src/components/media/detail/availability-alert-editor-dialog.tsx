@@ -2,10 +2,10 @@ import { useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { RadioGroup } from "@/components/ui/radio-group";
 import { SettingToggle } from "@/components/ui/setting-toggle";
 import { DIALOG_CONTENT_CLASSNAME, DIALOG_OVERLAY_CLASSNAME } from "@/components/ui/sheet";
 import { PLATFORMS } from "@/shared/constants/discover";
-import { cn } from "@/shared/lib/cn";
 import { alertProviderMode, providerIdsForMode, type AlertProviderMode } from "@/shared/utils/alert-providers";
 
 const MODES: AlertProviderMode[] = ["any", "mine", "custom"];
@@ -79,27 +79,18 @@ export function AvailabilityAlertEditorDialog({
           <DialogPrimitive.Description className="mt-1 shrink-0 text-body-sm leading-6 text-muted-foreground">
             {t("availability.editorDescription", { title })}
           </DialogPrimitive.Description>
-          <div role="radiogroup" aria-label={t("availability.editorScopeLabel")} className="mt-4 grid gap-2">
-            {MODES.map((option) => {
-              const selected = mode === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setMode(option)}
-                  className={cn(
-                    "rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    selected ? "border-primary bg-primary/[0.06]" : "border-border hover:bg-foreground/[0.04]"
-                  )}
-                >
-                  <span className="block text-body-sm font-semibold">{t(`availability.mode.${option}`)}</span>
-                  <span className="mt-0.5 block text-caption text-muted-foreground">{modeDescription(option)}</span>
-                </button>
-              );
-            })}
-          </div>
+          <RadioGroup
+            className="mt-4"
+            label={t("availability.editorScopeLabel")}
+            value={mode}
+            onValueChange={setMode}
+            disabled={isSaving}
+            options={MODES.map((option) => ({
+              value: option,
+              label: t(`availability.mode.${option}`),
+              description: modeDescription(option),
+            }))}
+          />
           {mode === "custom" ? (
             <div className="mt-4">
               <div className="flex flex-wrap gap-2" role="group" aria-label={t("availability.modeCustomGroupLabel")}>
