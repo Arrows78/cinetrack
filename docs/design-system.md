@@ -140,6 +140,16 @@ Motion should explain cause, continuity, or hierarchy.
 
 Prefer opacity and transform. Avoid layout-shifting animation and decorative loops near reading content. The final state must remain understandable with animation disabled.
 
+### Micro-interactions
+
+Every micro-interaction is built from one shared module, never ad hoc values:
+
+- **Durations and easing** are the tokens above. In JS they are `DURATION` / `EASE_OUT_EXPO` in `src/shared/motion/tokens.ts`, pinned to the CSS custom properties by a test, so a Framer Motion animation and a Tailwind `duration-*` transition of the same name last the same. Springs (`SPRING.snappy` / `pop` / `gentle`) are for things that physically settle; everything else is a tween.
+- **Overlays share one language**: dialogs, popovers and sheets enter and leave with the `dialog-*` / `sheet-*` keyframes in `src/styles/index.css` (the `scale` / `translate` properties, so they compose with centring transforms), applied through `DIALOG_*_CLASSNAME`, `Sheet` and `Popover` — a new overlay uses those, not its own animation.
+- **Motion off means the end state, instantly.** CSS transitions are flattened by the `.reduce-motion` rule and the OS media query; Framer Motion by `MotionPreferenceGate`; whatever neither reaches (a number counting, an SVG path drawing) reads `useMotionAllowed()`. Nothing carries meaning only through motion.
+- **No layout shift, no loops near text.** A loading `Button` keeps its width; a counter keeps its text; nothing decorative repeats.
+- **Reusable pieces**: `AnimatedCheck` (a check that draws), `AnimatedNumber` (a number that rolls to its value, landing on it exactly).
+
 Both the app preference and `prefers-reduced-motion` are honored. CSS motion is reduced in `src/styles/index.css`; Framer Motion is controlled by `MotionPreferenceGate`.
 
 ## Component model

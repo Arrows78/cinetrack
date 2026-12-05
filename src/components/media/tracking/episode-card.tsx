@@ -36,12 +36,16 @@ export function EpisodeCard({
   seasonNumber,
   season,
   hasUserData = false,
+  cascadeIndex,
 }: {
   episode: Episode;
   // Whether unmarking would delete something the viewer entered — a rating of
   // the episode or a watch date that isn't "when it was ticked" (see
   // episodeProgressHasUserData). Such an unmark asks first; a swipe always does.
   hasUserData?: boolean;
+  // The row's position in its list: when a whole season is ticked at once its
+  // check draws after the previous rows' (see SeenToggleButton).
+  cascadeIndex?: number;
   // The season the episode belongs to: whether an undated episode has aired
   // depends on its siblings (see hasAired). Without it, an undated episode is
   // simply upcoming.
@@ -199,6 +203,7 @@ export function EpisodeCard({
           disabledLabel={isUnreleased ? t("media.notYetAired") : undefined}
           onToggle={() => (watched ? requestUnmark(false) : onToggleSeen())}
           size="lg"
+          cascadeIndex={cascadeIndex}
         />
       </div>
       <ConfirmUnmarkDialog

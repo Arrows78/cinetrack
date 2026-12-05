@@ -55,9 +55,16 @@ export function Calendar({
   // selected day, else today (clamped into the allowed range).
   const [focused, setFocused] = useState<Date>(() => clamp(selected ?? today, min, max));
   const gridRef = useRef<HTMLDivElement>(null);
+  // Which way the month last moved, so the grid can slide in from that side.
+  const [lastMonth, setLastMonth] = useState(() => startOfMonth(focused).getTime());
+  const [direction, setDirection] = useState<"next" | "previous" | null>(null);
   const shouldFocusDay = useRef(false);
 
   const month = startOfMonth(focused);
+  if (month.getTime() !== lastMonth) {
+    setDirection(month.getTime() > lastMonth ? "next" : "previous");
+    setLastMonth(month.getTime());
+  }
   const days = eachDayOfInterval({
     start: startOfWeek(month, { weekStartsOn }),
     end: endOfWeek(endOfMonth(month), { weekStartsOn }),
@@ -134,7 +141,16 @@ export function Calendar({
           </Button>
         </IconTooltip>
       </div>
-      <div ref={gridRef} role="grid" aria-label={formatMonthYear(month)}>
+      <div
+        key={month.getTime()}
+        ref={gridRef}
+        role="grid"
+        aria-label={formatMonthYear(month)}
+        className={cn(
+          direction === "next" && "[animation:calendar-next_var(--duration-fast)_var(--ease-out-expo)_both]",
+          direction === "previous" && "[animation:calendar-previous_var(--duration-fast)_var(--ease-out-expo)_both]"
+        )}
+      >
         <div role="row" className="grid grid-cols-7">
           {weekdays.map((day) => (
             <span

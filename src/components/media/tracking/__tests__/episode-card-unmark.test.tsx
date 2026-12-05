@@ -24,6 +24,10 @@ vi.mock("framer-motion", () => ({
         {children}
       </div>
     ),
+    span: ({ children, className }: PropsWithChildren<{ className?: string }>) => (
+      <span className={className}>{children}</span>
+    ),
+    path: () => <path />,
   },
   useMotionValue: () => ({ get: () => drag.distance }),
   useTransform: () => ({}),

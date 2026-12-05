@@ -7,11 +7,16 @@ import { cn } from "@/shared/lib/cn";
 export type SheetSide = "left" | "right" | "top" | "bottom";
 export type SheetSize = "sm" | "md" | "lg" | "xl";
 
+// Each side slides in from its own edge and back out to it (keyframes in
+// styles/index.css, same family as the dialogs'); the full class names are
+// written out so Tailwind can see them.
 const sideClasses: Record<SheetSide, string> = {
-  left: "inset-y-0 left-0 h-full border-r",
-  right: "inset-y-0 right-0 h-full border-l",
-  top: "inset-x-0 top-0 w-full border-b",
-  bottom: "inset-x-0 bottom-0 w-full border-t",
+  left: "inset-y-0 left-0 h-full border-r data-[state=open]:[animation:sheet-in-from-left_var(--duration-base)_var(--ease-out-expo)_both] data-[state=closed]:[animation:sheet-out-to-left_var(--duration-fast)_ease-in_both]",
+  right:
+    "inset-y-0 right-0 h-full border-l data-[state=open]:[animation:sheet-in-from-right_var(--duration-base)_var(--ease-out-expo)_both] data-[state=closed]:[animation:sheet-out-to-right_var(--duration-fast)_ease-in_both]",
+  top: "inset-x-0 top-0 w-full border-b data-[state=open]:[animation:sheet-in-from-top_var(--duration-base)_var(--ease-out-expo)_both] data-[state=closed]:[animation:sheet-out-to-top_var(--duration-fast)_ease-in_both]",
+  bottom:
+    "inset-x-0 bottom-0 w-full border-t data-[state=open]:[animation:sheet-in-from-bottom_var(--duration-base)_var(--ease-out-expo)_both] data-[state=closed]:[animation:sheet-out-to-bottom_var(--duration-fast)_ease-in_both]",
 };
 
 const horizontalSizeClasses: Record<SheetSize, string> = {
@@ -47,7 +52,8 @@ SheetClose.displayName = DialogPrimitive.Close.displayName;
 // Shared with ConfirmDialog's own Radix overlay — the two aren't the same
 // component (ConfirmDialog doesn't use SheetOverlay), so this constant is
 // the seam that keeps their backdrop treatment from drifting apart.
-export const DIALOG_OVERLAY_CLASSNAME = "fixed inset-0 z-overlay bg-background/80 backdrop-blur-sm";
+export const DIALOG_OVERLAY_CLASSNAME =
+  "fixed inset-0 z-overlay bg-background/80 backdrop-blur-sm data-[state=open]:[animation:overlay-in_var(--duration-fast)_ease-out_both] data-[state=closed]:[animation:overlay-out_var(--duration-fast)_ease-in_both]";
 
 // Shared by every small, centered Radix Dialog in the app (ConfirmDialog,
 // AddWatchNoteDialog, MarkPreviousEpisodesDialog) — none of them build on
@@ -55,7 +61,7 @@ export const DIALOG_OVERLAY_CLASSNAME = "fixed inset-0 z-overlay bg-background/8
 // without this constant their near-identical DialogPrimitive.Content
 // className had drifted into three separately hand-typed copies.
 export const DIALOG_CONTENT_CLASSNAME =
-  "fixed left-1/2 top-1/2 z-modal flex max-h-[85vh] w-[90%] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col rounded-shell border border-border bg-background/95 p-5 shadow-2xl focus:outline-none";
+  "fixed left-1/2 top-1/2 z-modal flex max-h-[85vh] w-[90%] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col rounded-shell border border-border bg-background/95 p-5 shadow-2xl focus:outline-none data-[state=open]:[animation:dialog-in_var(--duration-fast)_var(--ease-out-expo)_both] data-[state=closed]:[animation:dialog-out_var(--duration-fast)_ease-in_both]";
 
 export const SheetOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,

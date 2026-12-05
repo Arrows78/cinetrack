@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
 import i18n from "@/i18n";
 
@@ -93,5 +93,30 @@ describe("Toaster", () => {
     });
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("shows a timer bar, and stops the toast's countdown while it is hovered", async () => {
+    vi.useFakeTimers();
+    const { Toaster, toast } = await importFresh();
+    const { container } = render(<Toaster />);
+
+    act(() => {
+      toast({ description: "Hover me" });
+    });
+    expect(container.ownerDocument.querySelector(".toast-timer")).toBeInTheDocument();
+
+    const item = screen.getByText("Hover me").closest("li")!;
+    act(() => {
+      fireEvent.pointerEnter(item);
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(screen.getByText("Hover me")).toBeInTheDocument();
+
+    act(() => {
+      fireEvent.pointerLeave(item);
+      vi.advanceTimersByTime(5001);
+    });
+    expect(screen.queryByText("Hover me")).not.toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

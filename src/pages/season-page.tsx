@@ -164,9 +164,10 @@ export function SeasonPage() {
           {season.episodes.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">{t("media.noEpisodesInSeason")}</p>
           ) : null}
-          {season.episodes.map((episode) => (
+          {season.episodes.map((episode, index) => (
             <EpisodeCard
               key={episode.id}
+              cascadeIndex={index}
               episode={{
                 ...episode,
                 watched: watchedSet.has(episode.id),

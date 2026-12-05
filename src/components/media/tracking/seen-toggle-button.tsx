@@ -1,8 +1,11 @@
 import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import { motion } from "framer-motion";
+import { AnimatedCheck } from "@/components/motion/animated-check";
 import { IconTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/shared/lib/cn";
+import { SPRING, cascadeDelayMs } from "@/shared/motion/tokens";
 
 interface SeenToggleButtonProps {
   /** Whether the toggle is currently saving. */
@@ -19,6 +22,12 @@ interface SeenToggleButtonProps {
   disabled?: boolean;
   /** Overrides the seen/unseen label while `disabled` is true. */
   disabledLabel?: string;
+  /**
+   * Position in a list of toggles. When this one turns seen without being
+   * clicked itself (a season marked in one go), its check draws after the
+   * previous rows' — a quick cascade — instead of all at once.
+   */
+  cascadeIndex?: number;
 }
 
 const sizeClasses = {
@@ -45,9 +54,21 @@ export function SeenToggleButton({
   size = "md",
   disabled = false,
   disabledLabel,
+  cascadeIndex,
 }: SeenToggleButtonProps) {
   const { t } = useTranslation();
   const [justChecked, setJustChecked] = useState(false);
+  // Whether the viewer clicked this very button for the change in progress: tells
+  // a change made here (instant) from one that arrived from elsewhere (a whole
+  // season ticked — cascaded). Adjusted during render, from the seen state.
+  const [clickedHere, setClickedHere] = useState(false);
+  const [previousSeen, setPreviousSeen] = useState(seen);
+  const [checkDelayMs, setCheckDelayMs] = useState(0);
+  if (previousSeen !== seen) {
+    setPreviousSeen(seen);
+    setClickedHere(false);
+    setCheckDelayMs(seen && !clickedHere && cascadeIndex !== undefined ? cascadeDelayMs(cascadeIndex) : 0);
+  }
   const label = disabled && disabledLabel ? disabledLabel : seen ? t("media.markUnseen") : t("media.markSeen");
 
   // Rendered inside link rows too (see TrackingEntryRow): without stopping
@@ -55,6 +76,7 @@ export function SeenToggleButton({
   const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    setClickedHere(true);
     setJustChecked(true);
     try {
       await onToggle();
@@ -72,7 +94,7 @@ export function SeenToggleButton({
         aria-label={label}
         aria-pressed={seen}
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-full border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color,color,transform] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           sizeClasses[size],
           seen
             ? "border-success bg-success text-success-foreground"
@@ -84,7 +106,21 @@ export function SeenToggleButton({
         {isSaving ? (
           <LoaderCircle className={cn("animate-spin", iconSizeClasses[size])} />
         ) : (
-          <Check className={iconSizeClasses[size]} />
+          // Pops as it turns seen (a small overshoot), and its check is drawn.
+          <motion.span
+            key={seen ? "seen" : "unseen"}
+            className="flex"
+            initial={seen ? { scale: 0.6 } : false}
+            animate={{ scale: 1 }}
+            transition={{ ...SPRING.pop, delay: checkDelayMs / 1000 }}
+          >
+            <AnimatedCheck
+              ghost
+              checked={seen || justChecked}
+              className={iconSizeClasses[size]}
+              delayMs={checkDelayMs}
+            />
+          </motion.span>
         )}
       </button>
     </IconTooltip>

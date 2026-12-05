@@ -1562,6 +1562,22 @@ export const componentInventory = [
     "Creates semantic horizontal or vertical separation."
   ),
   component(
+    "AnimatedCheck",
+    "components/motion/animated-check.tsx",
+    "Motion",
+    "primitive",
+    "reference",
+    "A check mark that draws itself when turned on; coloured by currentColor."
+  ),
+  component(
+    "AnimatedNumber",
+    "components/motion/animated-number.tsx",
+    "Motion",
+    "primitive",
+    "reference",
+    "A number that rolls to its value instead of jumping; lands exactly, and never animates with motion off."
+  ),
+  component(
     "Calendar",
     "components/ui/calendar.tsx",
     "UI primitives",

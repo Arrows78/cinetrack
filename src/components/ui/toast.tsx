@@ -91,6 +91,21 @@ export const ToastClose = React.forwardRef<
 ));
 ToastClose.displayName = ToastPrimitive.Close.displayName;
 
+/**
+ * A thin bar along the bottom of a toast that empties over the time it has
+ * left, and holds still while the toast is hovered or focused (the countdown
+ * itself stops then, see use-toast.ts). Decorative; hidden when motion is off.
+ */
+export function ToastTimer({ durationMs }: { durationMs: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="toast-timer pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-current opacity-30 motion-reduce:hidden [animation:toast-timer_var(--toast-duration)_linear_forwards] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
+      style={{ "--toast-duration": `${durationMs}ms` } as React.CSSProperties}
+    />
+  );
+}
+
 export type ToastActionElement = React.ReactElement<typeof ToastAction>;
 
 export const ToastAction = React.forwardRef<

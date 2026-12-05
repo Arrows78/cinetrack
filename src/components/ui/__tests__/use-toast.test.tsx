@@ -168,4 +168,44 @@ describe("useToast / toast", () => {
     // cleanup and no longer reflects new state.
     expect(first.result.current.toasts).toHaveLength(1);
   });
+
+  it("holds a toast's countdown while it is paused and resumes with the time it had left", async () => {
+    vi.useFakeTimers();
+    const { useToast, toast } = await importFresh();
+    const { result } = renderHook(() => useToast());
+    let id = "";
+    act(() => {
+      id = toast({ description: "read me" }).id;
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+      result.current.pause(id);
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(result.current.toasts).toHaveLength(1);
+
+    act(() => {
+      result.current.resume(id);
+      vi.advanceTimersByTime(1999);
+    });
+    expect(result.current.toasts).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(2);
+    });
+    expect(result.current.toasts).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  it("ignores pause and resume for a toast that is gone", async () => {
+    const { useToast } = await importFresh();
+    const { result } = renderHook(() => useToast());
+
+    expect(() => {
+      act(() => {
+        result.current.pause("nope");
+        result.current.resume("nope");
+      });
+    }).not.toThrow();
+  });
 });

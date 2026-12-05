@@ -232,7 +232,7 @@ export function SeasonAccordion({
                   {season.episodes.length === 0 ? (
                     <p className="px-1 py-2 text-body-sm text-muted-foreground">{t("media.noEpisodesInSeason")}</p>
                   ) : null}
-                  {season.episodes.map((episode) => {
+                  {season.episodes.map((episode, index) => {
                     const isWatched = watchedSet.has(episode.id);
                     // Aired only — otherwise an ongoing season with an
                     // announced-but-unaired episode ahead could never reach
@@ -246,6 +246,7 @@ export function SeasonAccordion({
                     return (
                       <EpisodeCard
                         key={episode.id}
+                        cascadeIndex={index}
                         episode={{
                           ...episode,
                           watched: isWatched,

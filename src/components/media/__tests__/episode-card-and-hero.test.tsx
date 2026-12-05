@@ -84,8 +84,9 @@ describe("EpisodeCard", () => {
     const { container } = render(<EpisodeCard episode={makeEpisode({ watched: true })} onToggleSeen={vi.fn()} />);
 
     expect(screen.getByText("Watched")).toBeInTheDocument();
-    // Two checks: the overlay icon over the still, and the one inside the mark-seen button.
-    expect(container.querySelectorAll("svg.lucide-check")).toHaveLength(2);
+    // The overlay icon over the still, and the drawn check inside the mark-seen button.
+    expect(container.querySelectorAll("svg.lucide-check")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Mark unwatched" }).querySelector("svg path")).toBeInTheDocument();
   });
 
   it("shows a last-unwatched badge instead of the seen badge when unwatched and flagged last", () => {

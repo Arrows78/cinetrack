@@ -122,6 +122,26 @@ describe("SeenToggleButton", () => {
     vi.restoreAllMocks();
   });
 
+  it("shows a faint check as the tick-me hint while unseen, and draws the real one once seen", () => {
+    const { rerender } = render(<SeenToggleButton isSaving={false} seen={false} onToggle={vi.fn()} />);
+    const paths = () => screen.getByRole("button", { name: "Mark watched" }).querySelectorAll("svg path");
+    expect(paths()).toHaveLength(2);
+    expect(paths()[0]).toHaveAttribute("opacity", "0.45");
+
+    rerender(<SeenToggleButton isSaving={false} seen onToggle={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Mark unwatched" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Mark unwatched" }).querySelectorAll("svg path")).toHaveLength(2);
+  });
+
+  it("turns seen from the outside, as part of a cascade, without breaking", () => {
+    const { rerender } = render(<SeenToggleButton isSaving={false} seen={false} cascadeIndex={5} onToggle={vi.fn()} />);
+
+    rerender(<SeenToggleButton isSaving={false} seen cascadeIndex={5} onToggle={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Mark unwatched" })).toBeInTheDocument();
+  });
+
   it("doesn't let a click on it reach an enclosing link (a row that is itself a link)", () => {
     const onLinkClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
     const onToggle = vi.fn();
