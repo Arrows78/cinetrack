@@ -10,7 +10,7 @@ vi.mock("@/features/preferences/use-preferences", () => ({
 
 const libraryMediaKeysMock = vi.fn();
 vi.mock("@/features/library/use-library", () => ({
-  useLibraryMediaKeys: () => libraryMediaKeysMock(),
+  useLibraryStatusCounts: () => libraryMediaKeysMock(),
 }));
 
 const isTauriAppMock = vi.fn(() => true);
@@ -44,7 +44,7 @@ describe("OnboardingGate", () => {
       setPreference: updatePreferenceMock,
     });
     libraryMediaKeysMock.mockReset().mockReturnValue({
-      data: [],
+      data: { planned: 0, watching: 0, paused: 0, completed: 0, dropped: 0 },
       isLoading: false,
       isError: false,
       error: null,
@@ -175,7 +175,7 @@ describe("OnboardingGate", () => {
 
   it("renders children and silently marks onboarding complete for an existing install with a non-empty library", () => {
     libraryMediaKeysMock.mockReturnValue({
-      data: [{ mediaId: 1, mediaType: "movie" }],
+      data: { planned: 1, watching: 0, paused: 0, completed: 0, dropped: 0 },
       isLoading: false,
       isError: false,
       error: null,
@@ -243,7 +243,7 @@ describe("OnboardingGate", () => {
       setPreference: updatePreferenceMock,
     });
     libraryMediaKeysMock.mockReturnValue({
-      data: [{ mediaId: 1, mediaType: "movie" }],
+      data: { planned: 1, watching: 0, paused: 0, completed: 0, dropped: 0 },
       isLoading: false,
       isError: false,
       error: null,

@@ -146,7 +146,13 @@ function ResolvedProfileGate({ supabaseUserId, children }: PropsWithChildren<{ s
     };
   }, [resolvedProfileId, activeProfileId, queryClient, supabaseUserId, switchAttempt]);
 
-  if (profileQuery.isLoading || preferencesQuery.isLoading || cloudProfileQuery.isLoading || isCreatingProfile) {
+  // The cloud read is a network round trip and only decides anything when this
+  // device has no local profile yet (new device vs. new account). With a local
+  // profile it merely seeds the account profile in the background (effect
+  // above), so waiting for it held every launch on this screen for as long as
+  // the network took — or timed out.
+  const waitingOnCloudProfile = cloudProfileQuery.isLoading && !profileQuery.data;
+  if (profileQuery.isLoading || preferencesQuery.isLoading || waitingOnCloudProfile || isCreatingProfile) {
     return <LoadingScreen label={t("profileGate.resolving")} />;
   }
 

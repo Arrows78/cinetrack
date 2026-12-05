@@ -2,7 +2,7 @@ import { defaultPreferences } from "@/shared/constants/preferences-schema";
 import { useEffect, useState, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { usePreferences } from "@/features/preferences/use-preferences";
-import { useLibraryMediaKeys } from "@/features/library/use-library";
+import { useLibraryStatusCounts } from "@/features/library/use-library";
 import { LoadingScreen } from "@/components/states/loading-screen";
 import { OnboardingScreen } from "@/features/onboarding/onboarding-screen";
 import { shouldShowOnboarding } from "@/features/onboarding/should-show-onboarding";
@@ -20,9 +20,10 @@ type Disposition = "loading" | "onboarding" | "app";
 export function OnboardingGate({ children }: PropsWithChildren) {
   const { t } = useTranslation();
   const preferencesQuery = usePreferences();
-  const libraryKeysQuery = useLibraryMediaKeys();
+  // Per-status totals computed in SQL: the gate only asks "is the library empty?", which never needed every key.
+  const libraryKeysQuery = useLibraryStatusCounts();
   const onboardingCompleted = preferencesQuery.data?.onboardingCompleted ?? defaultPreferences.onboardingCompleted;
-  const hasExistingLibrary = (libraryKeysQuery.data?.length ?? 0) > 0;
+  const hasExistingLibrary = Object.values(libraryKeysQuery.data ?? {}).some((count) => count > 0);
   const { setPreference } = preferencesQuery;
   const stillLoading = preferencesQuery.isLoading || libraryKeysQuery.isLoading;
   // Every other SQLite-backed page in the app degrades in place on a failed

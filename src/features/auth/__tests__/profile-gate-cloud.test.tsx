@@ -133,6 +133,36 @@ describe("ProfileGate cloud continuity", () => {
     expect(screen.queryByRole("button", { name: i18n.t("errors.retry") })).not.toBeInTheDocument();
   });
 
+  it("shows the app without waiting for a cloud profile read that never answers, when a local profile exists", async () => {
+    mocks.useProfile.mockReturnValue(profileQuery({ id: "profile-1", name: "Alice", avatar: null }));
+    mocks.cloudGet.mockReturnValue(new Promise(() => undefined));
+
+    render(
+      <ProfileGate>
+        <div data-testid="child">child</div>
+      </ProfileGate>,
+      { wrapper: wrapper() }
+    );
+
+    await waitFor(() => expect(screen.getByTestId("child")).toBeInTheDocument());
+    expect(screen.queryByText(i18n.t("profileGate.resolving"))).not.toBeInTheDocument();
+  });
+
+  it("still waits for the cloud read when this device has no local profile yet", () => {
+    mocks.useProfile.mockReturnValue(profileQuery(null));
+    mocks.cloudGet.mockReturnValue(new Promise(() => undefined));
+
+    render(
+      <ProfileGate>
+        <div data-testid="child">child</div>
+      </ProfileGate>,
+      { wrapper: wrapper() }
+    );
+
+    expect(screen.getByText(i18n.t("profileGate.resolving"))).toBeInTheDocument();
+    expect(screen.queryByTestId("child")).not.toBeInTheDocument();
+  });
+
   it("shows an error with a retry, instead of loading forever, when the local profile can't be recreated", async () => {
     mocks.useProfile.mockReturnValue(profileQuery(null));
     mocks.cloudGet.mockResolvedValue({ userId: "user-1", displayName: "Alice", avatarPath: null });
