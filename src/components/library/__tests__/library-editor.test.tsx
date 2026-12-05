@@ -5,6 +5,7 @@ import type { PropsWithChildren } from "react";
 import i18n from "@/i18n";
 import { LibraryEditor } from "../library-editor";
 import type { LibraryStatus, MediaSummary } from "@/types/media";
+import { chooseSelectValue, selectedValue } from "@/shared/test-utils";
 
 const save = vi.fn(() => Promise.resolve());
 const refetch = vi.fn();
@@ -238,7 +239,7 @@ describe("LibraryEditor", () => {
     });
 
     renderLoaded();
-    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "completed" } });
+    chooseSelectValue(screen.getByLabelText("Status"), "completed");
     screen.getByRole("button", { name: /save/i }).click();
 
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ status: "completed" }));
@@ -269,7 +270,7 @@ describe("LibraryEditor", () => {
       });
 
       renderLoaded();
-      fireEvent.change(screen.getByLabelText("Status"), { target: { value: "auto" } });
+      chooseSelectValue(screen.getByLabelText("Status"), "auto");
       expect(screen.getByText("Follows what you watch — currently Watching.")).toBeInTheDocument();
       screen.getByRole("button", { name: /save/i }).click();
 
@@ -285,7 +286,7 @@ describe("LibraryEditor", () => {
       });
 
       renderLoaded();
-      expect(screen.getByLabelText("Status")).toHaveValue("auto");
+      expect(selectedValue(screen.getByLabelText("Status"))).toBe(String("auto"));
       screen.getByRole("button", { name: /save/i }).click();
 
       await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
@@ -301,7 +302,7 @@ describe("LibraryEditor", () => {
       });
 
       renderLoaded();
-      fireEvent.change(screen.getByLabelText("Status"), { target: { value: "paused" } });
+      chooseSelectValue(screen.getByLabelText("Status"), "paused");
       screen.getByRole("button", { name: /save/i }).click();
 
       await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ status: "paused" })));
@@ -312,7 +313,7 @@ describe("LibraryEditor", () => {
       mockEntry(null, { ...libraryItem, statusOrigin: "manual" });
 
       renderLoaded();
-      fireEvent.change(screen.getByLabelText("Status"), { target: { value: "auto" } });
+      chooseSelectValue(screen.getByLabelText("Status"), "auto");
       expect(screen.getByText("Follows what you watch once you have started.")).toBeInTheDocument();
       screen.getByRole("button", { name: /save/i }).click();
 
@@ -444,7 +445,7 @@ describe("LibraryEditor", () => {
     state.data = { ...libraryItem, status: "completed" as const };
     view.rerender(<LibraryEditor media={media} />);
 
-    expect(screen.getByLabelText("Status")).toHaveValue("completed");
+    expect(selectedValue(screen.getByLabelText("Status"))).toBe(String("completed"));
   });
 
   it("clears the form once the entry has been removed, so Save can't bring its old rating and notes back", () => {
@@ -467,7 +468,7 @@ describe("LibraryEditor", () => {
     view.rerender(<LibraryEditor media={media} />);
 
     expect(screen.getByLabelText("Private notes")).toHaveValue("");
-    expect(screen.getByLabelText("Status")).toHaveValue("planned");
+    expect(selectedValue(screen.getByLabelText("Status"))).toBe(String("planned"));
     expect(screen.queryByText("favourite-director")).not.toBeInTheDocument();
     screen.getByRole("button", { name: /save/i }).click();
     expect(save).toHaveBeenCalledWith(

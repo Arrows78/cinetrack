@@ -1,3 +1,4 @@
+import { fireEvent } from "@testing-library/react";
 import { DEFAULT_PROFILE_ID } from "@/shared/constants/profile";
 import type { EpisodeProgress, LibraryItem, MediaSummary, TrackedSeriesItem, ViewingEvent } from "@/types/media";
 
@@ -92,4 +93,23 @@ export function makeViewingEvent(overrides: Partial<ViewingEvent> = {}): Viewing
     episodeNumber: null,
     ...overrides,
   };
+}
+
+/**
+ * Picks an option of the design system's `Select` (a combobox opening a
+ * listbox, not a native `<select>`): opens it, then clicks the option whose
+ * value is `value`. Read the current choice back with `selectedValue`.
+ */
+export function chooseSelectValue(select: HTMLElement, value: string): void {
+  fireEvent.click(select);
+  const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+    (candidate) => candidate.dataset.value === value
+  );
+  if (!option) throw new Error(`No option with value "${value}" in the open select`);
+  fireEvent.click(option);
+}
+
+/** The value a `Select` currently shows. */
+export function selectedValue(select: HTMLElement): string | undefined {
+  return select.dataset.value;
 }

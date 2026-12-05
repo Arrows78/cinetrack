@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import i18n from "@/i18n";
 import type * as FormatModule from "@/shared/utils/format";
 import { DesktopSettings } from "../desktop-settings";
+import { chooseSelectValue, selectedValue } from "@/shared/test-utils";
 
 const toastMock = vi.fn();
 vi.mock("@/components/ui/use-toast", () => ({ toast: (...args: unknown[]) => toastMock(...args) }));
@@ -615,9 +616,9 @@ describe("DesktopSettings", () => {
       render(<DesktopSettings />);
 
       const select = screen.getByLabelText("Automatic backup frequency");
-      expect(select).toHaveValue("daily");
+      expect(selectedValue(select)).toBe(String("daily"));
 
-      fireEvent.change(select, { target: { value: "weekly" } });
+      chooseSelectValue(select, "weekly");
 
       await waitFor(() =>
         expect(updatePreferenceMock).toHaveBeenCalledWith({ key: "backupFrequency", value: "weekly" })
@@ -628,14 +629,14 @@ describe("DesktopSettings", () => {
       mockBackupFrequency = undefined;
       render(<DesktopSettings />);
 
-      expect(screen.getByLabelText("Automatic backup frequency")).toHaveValue("daily");
+      expect(selectedValue(screen.getByLabelText("Automatic backup frequency"))).toBe(String("daily"));
     });
 
     it("reflects the currently stored frequency", () => {
       mockBackupFrequency = "off";
       render(<DesktopSettings />);
 
-      expect(screen.getByLabelText("Automatic backup frequency")).toHaveValue("off");
+      expect(selectedValue(screen.getByLabelText("Automatic backup frequency"))).toBe(String("off"));
       mockBackupFrequency = "daily";
     });
   });

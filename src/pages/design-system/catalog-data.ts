@@ -1551,7 +1551,7 @@ export const componentInventory = [
     "UI primitives",
     "primitive",
     "live",
-    "Collects one value using native select semantics."
+    "Collects one value: a combobox opening a themed listbox, with the props of a native select."
   ),
   component(
     "Separator",
@@ -1560,6 +1560,22 @@ export const componentInventory = [
     "primitive",
     "live",
     "Creates semantic horizontal or vertical separation."
+  ),
+  component(
+    "CollapsingItem",
+    "components/motion/collapsing-item.tsx",
+    "Motion",
+    "primitive",
+    "reference",
+    "A list row that folds away (height and opacity) when it leaves, letting its neighbours slide into the gap."
+  ),
+  component(
+    "PopSwap",
+    "components/motion/pop-swap.tsx",
+    "Motion",
+    "primitive",
+    "reference",
+    "Swaps one glyph for another with a small pop when its state changes; not on first show."
   ),
   component(
     "AnimatedCheck",

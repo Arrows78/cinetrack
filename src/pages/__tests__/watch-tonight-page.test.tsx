@@ -7,6 +7,7 @@ import i18n from "@/i18n";
 import { formatRuntime } from "@/shared/utils/format";
 import type { Movie, Series, UserPreferences } from "@/types/media";
 import { WatchTonightPage } from "../watch-tonight-page";
+import { chooseSelectValue } from "@/shared/test-utils";
 
 // Same fake router as search-page.test.tsx/history-page.test.tsx: `mockNavigate`
 // mutates a shared "current URL search string" and `useSearch` polls it.
@@ -293,7 +294,7 @@ describe("WatchTonightPage", () => {
     );
 
     const genreSelect = screen.getByLabelText("Genre");
-    fireEvent.change(genreSelect, { target: { value: "28" } }); // Action
+    chooseSelectValue(genreSelect, "28"); // Action
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
     expect(pickMock).toHaveBeenLastCalledWith(
@@ -353,7 +354,7 @@ describe("WatchTonightPage", () => {
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
 
     const originSelect = screen.getByLabelText("Origin");
-    fireEvent.change(originSelect, { target: { value: "KR" } });
+    chooseSelectValue(originSelect, "KR");
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
     expect(pickMock).toHaveBeenLastCalledWith(
@@ -538,7 +539,7 @@ describe("WatchTonightPage", () => {
     renderPage();
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
 
-    fireEvent.change(screen.getByLabelText("Genre"), { target: { value: "28" } });
+    chooseSelectValue(screen.getByLabelText("Genre"), "28");
     await waitFor(() => expect(getRouterSearch()).toContain("genreId=28"));
 
     fireEvent.click(screen.getByRole("button", { name: "Platform" }));
@@ -546,7 +547,7 @@ describe("WatchTonightPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(getRouterSearch()).toContain("provider=8"));
 
-    fireEvent.change(screen.getByLabelText("Origin"), { target: { value: "KR" } });
+    chooseSelectValue(screen.getByLabelText("Origin"), "KR");
     await waitFor(() => expect(getRouterSearch()).toContain("originCountry=KR"));
 
     screen.getByRole("button", { name: "Pick again" }).click();

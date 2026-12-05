@@ -7,6 +7,7 @@ import { Select } from "../select";
 import { Separator } from "../separator";
 import { Textarea } from "../textarea";
 import { Tile } from "../tile";
+import { chooseSelectValue, selectedValue } from "@/shared/test-utils";
 
 describe("surface and form primitives", () => {
   it("renders Panel tones and supports asChild composition", () => {
@@ -36,8 +37,8 @@ describe("surface and form primitives", () => {
     expect(screen.getByRole("button", { name: "Tile action" })).toHaveClass("border-border");
   });
 
-  it("forwards refs and native change behavior for Select", () => {
-    const ref = createRef<HTMLSelectElement>();
+  it("forwards its ref to the trigger and reports a chosen option like a native select", () => {
+    const ref = createRef<HTMLButtonElement>();
     const onChange = vi.fn();
     render(
       <Select ref={ref} aria-label="Media type" defaultValue="movie" onChange={onChange}>
@@ -46,10 +47,12 @@ describe("surface and form primitives", () => {
       </Select>
     );
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Media type" }), { target: { value: "series" } });
+    chooseSelectValue(screen.getByRole("combobox", { name: "Media type" }), "series");
+
     expect(ref.current).toBe(screen.getByRole("combobox", { name: "Media type" }));
-    expect(ref.current).toHaveValue("series");
+    expect(selectedValue(screen.getByRole("combobox", { name: "Media type" }))).toBe("series");
     expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0]?.[0].target.value).toBe("series");
   });
 
   it("forwards refs and native input behavior for Textarea", () => {

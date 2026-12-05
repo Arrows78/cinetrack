@@ -179,7 +179,7 @@ Use `asChild` to preserve link semantics for navigation while reusing the visual
 
 ### Form controls
 
-`Input`, `Select`, and `Textarea` share border, focus, disabled, and `aria-invalid` treatment. Labels, helper messages, and errors are composed at the form level and must be programmatically associated with the control.
+`Input`, `Select`, and `Textarea` share border, focus, disabled, and `aria-invalid` treatment. `Select` is drawn by the design system, never the platform's own control (whose menu ignores the theme, accent and language): a `combobox` opening a themed `listbox`, with the props of a native select — `value`, `onChange` reading `event.target.value`, `<option>` children — so it is a drop-in. Arrows, Home/End, typing and Enter/Space move and pick; Escape closes and returns focus to the trigger. Labels, helper messages, and errors are composed at the form level and must be programmatically associated with the control.
 
 `RadioGroup` is the single-choice control for a few options that each need a sentence of explanation (an alert's scope, a mode); it is a named `radiogroup` with a single tab stop and arrow-key navigation. An on/off preference is a `SettingToggle`, a long list a `Select`.
 

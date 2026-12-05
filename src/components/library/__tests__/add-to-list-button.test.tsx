@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import i18n from "@/i18n";
-import { makeMedia } from "@/shared/test-utils";
+import { makeMedia, chooseSelectValue } from "@/shared/test-utils";
 import { AddToListButton } from "../add-to-list-button";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -37,7 +37,7 @@ describe("AddToListButton", () => {
     listsState.data = [{ id: "list-1", name: "Weekend" }];
     render(<AddToListButton media={makeMedia({ id: 1, title: "Dune" })} />);
 
-    fireEvent.change(screen.getByLabelText("Custom list"), { target: { value: "list-1" } });
+    chooseSelectValue(screen.getByLabelText("Custom list"), "list-1");
     screen.getByRole("button", { name: "Add to the list" }).click();
 
     expect(addMock).toHaveBeenCalledWith({ listId: "list-1", media: expect.objectContaining({ id: 1 }) });

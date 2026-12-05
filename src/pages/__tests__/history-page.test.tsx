@@ -9,6 +9,7 @@ import { HistoryPage } from "../history-page";
 import { useHistory } from "@/features/history/use-history";
 import { useTrackedSeries } from "@/features/progress/use-progress";
 import type { TrackedSeriesItem, ViewingHistoryItem } from "@/types/media";
+import { chooseSelectValue } from "@/shared/test-utils";
 
 vi.mock("@/features/history/use-history", () => ({
   useHistory: vi.fn(),
@@ -769,9 +770,13 @@ describe("HistoryPage", () => {
       );
       renderPage();
 
-      const select = screen.getByLabelText("Filter by status");
-      expect(within(select).getByRole("option", { name: "Returning series" })).toHaveValue("Returning Series");
-      expect(within(select).getByRole("option", { name: "Brand New Status" })).toBeInTheDocument();
+      fireEvent.click(screen.getByLabelText("Filter by status"));
+      const listbox = screen.getByRole("listbox");
+      expect(within(listbox).getByRole("option", { name: "Returning series" })).toHaveAttribute(
+        "data-value",
+        "Returning Series"
+      );
+      expect(within(listbox).getByRole("option", { name: "Brand New Status" })).toBeInTheDocument();
     });
 
     it("filters tracked series by status", () => {
@@ -785,7 +790,7 @@ describe("HistoryPage", () => {
       );
       renderPage();
 
-      fireEvent.change(screen.getByLabelText("Filter by status"), { target: { value: "Ended" } });
+      chooseSelectValue(screen.getByLabelText("Filter by status"), "Ended");
       expect(screen.queryByText("Airing")).not.toBeInTheDocument();
       expect(screen.getByText("Finished")).toBeInTheDocument();
     });
@@ -801,7 +806,7 @@ describe("HistoryPage", () => {
       );
       const { rerender } = renderPage();
 
-      fireEvent.change(screen.getByLabelText("Filter by status"), { target: { value: "Ended" } });
+      chooseSelectValue(screen.getByLabelText("Filter by status"), "Ended");
       expect(screen.getByText("Finished")).toBeInTheDocument();
 
       // The "Ended" series is no longer tracked at all — the filter, still

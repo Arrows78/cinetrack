@@ -8,6 +8,7 @@ import { LibraryExplorer } from "@/components/media/library/library-explorer";
 import { DEFAULT_PROFILE_ID } from "@/shared/constants/profile";
 import type { LibraryItem } from "@/types/media";
 import { LibraryPage } from "../library-page";
+import { chooseSelectValue, selectedValue } from "@/shared/test-utils";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: PropsWithChildren<{ to: string }>) => <a href={to}>{children}</a>,
@@ -462,7 +463,7 @@ describe("LibraryPage — lists", () => {
     renderPage();
 
     const select = await screen.findByLabelText("Filter by list");
-    fireEvent.change(select, { target: { value: "list-1" } });
+    chooseSelectValue(select, "list-1");
 
     expect(await screen.findByText("Only In List")).toBeInTheDocument();
     expect(screen.getAllByText("Dune")).toHaveLength(1);
@@ -552,15 +553,15 @@ describe("LibraryPage — lists", () => {
     renderPage();
 
     const select = await screen.findByLabelText<HTMLSelectElement>("Filter by list");
-    fireEvent.change(select, { target: { value: "list-1" } });
-    expect(select.value).toBe("list-1");
+    chooseSelectValue(select, "list-1");
+    expect(selectedValue(select)).toBe("list-1");
 
     screen.getByRole("button", { name: /Custom lists/i }).click();
     (await screen.findByRole("button", { name: "Delete list Weekend" })).click();
     (await screen.findByRole("button", { name: "Delete" })).click();
 
     await waitFor(() => expect(customListsState.remove).toHaveBeenCalledWith("list-1"));
-    await waitFor(() => expect(select.value).toBe("all"));
+    await waitFor(() => expect(selectedValue(select)).toBe("all"));
   });
 
   it("cancelling the delete-list ConfirmDialog closes it without calling remove", async () => {
@@ -973,7 +974,7 @@ describe("LibraryExplorer — empty states", () => {
     renderPage();
 
     const select = await screen.findByLabelText("Filter by list");
-    fireEvent.change(select, { target: { value: "list-empty" } });
+    chooseSelectValue(select, "list-empty");
 
     expect(await screen.findByText("No matches")).toBeInTheDocument();
     expect(screen.queryByText("Your library is empty")).not.toBeInTheDocument();
@@ -1079,7 +1080,7 @@ describe("LibraryExplorer — remote error states", () => {
     renderPage();
 
     const select = await screen.findByLabelText("Filter by list");
-    fireEvent.change(select, { target: { value: "list-err" } });
+    chooseSelectValue(select, "list-err");
 
     expect(await screen.findByText("Unable to load the catalogue")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));

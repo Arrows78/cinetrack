@@ -5,6 +5,7 @@ import { DEFAULT_SMART_LIST_RULES } from "@/features/smart-lists/smart-list-eval
 import type { useSmartLists } from "@/features/smart-lists/use-smart-lists";
 import type { SmartList, SmartListRules } from "@/types/media";
 import { SmartListsAccordionContent } from "../smart-lists-panel";
+import { chooseSelectValue, selectedValue } from "@/shared/test-utils";
 
 const usePreferencesMock = vi.fn();
 vi.mock("@/features/preferences/use-preferences", () => ({
@@ -153,24 +154,16 @@ describe("SmartListsAccordionContent", () => {
     fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.nameLabel")), {
       target: { value: "Weeknight picks" },
     });
-    fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.statusLabel")), {
-      target: { value: "planned" },
-    });
-    fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.mediaTypeLabel")), {
-      target: { value: "movie" },
-    });
-    fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.genreLabel")), {
-      target: { value: "Horror" },
-    });
+    chooseSelectValue(screen.getByLabelText(i18n.t("library.smartLists.statusLabel")), "planned");
+    chooseSelectValue(screen.getByLabelText(i18n.t("library.smartLists.mediaTypeLabel")), "movie");
+    chooseSelectValue(screen.getByLabelText(i18n.t("library.smartLists.genreLabel")), "Horror");
     fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.maxRuntimeLabel")), {
       target: { value: "100" },
     });
     fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.minRatingLabel")), {
       target: { value: "8" },
     });
-    fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.providerLabel")), {
-      target: { value: "mine" },
-    });
+    chooseSelectValue(screen.getByLabelText(i18n.t("library.smartLists.providerLabel")), "mine");
     fireEvent.click(screen.getByRole("button", { name: i18n.t("library.smartLists.hasEpisodeWaitingLabel") }));
 
     fireEvent.click(screen.getByRole("button", { name: i18n.t("library.smartLists.create") }));
@@ -247,11 +240,11 @@ describe("SmartListsAccordionContent", () => {
     render(
       <SmartListsAccordionContent smartLists={smartListsProp()} activeSmartListId="all" onSelectSmartList={vi.fn()} />
     );
-    expect(screen.getByLabelText(i18n.t("library.smartLists.statusLabel"))).toHaveValue(
-      DEFAULT_SMART_LIST_RULES.status
+    expect(selectedValue(screen.getByLabelText(i18n.t("library.smartLists.statusLabel")))).toBe(
+      String(DEFAULT_SMART_LIST_RULES.status)
     );
-    expect(screen.getByLabelText(i18n.t("library.smartLists.mediaTypeLabel"))).toHaveValue(
-      DEFAULT_SMART_LIST_RULES.mediaType
+    expect(selectedValue(screen.getByLabelText(i18n.t("library.smartLists.mediaTypeLabel")))).toBe(
+      String(DEFAULT_SMART_LIST_RULES.mediaType)
     );
   });
 
@@ -270,7 +263,7 @@ describe("SmartListsAccordionContent", () => {
     );
 
     expect(screen.getByLabelText(i18n.t("library.smartLists.nameLabel"))).toHaveValue("Cozy horror night");
-    expect(screen.getByLabelText(i18n.t("library.smartLists.genreLabel"))).toHaveValue("Horror");
+    expect(selectedValue(screen.getByLabelText(i18n.t("library.smartLists.genreLabel")))).toBe(String("Horror"));
     expect(screen.getByRole("button", { name: i18n.t("library.smartLists.save") })).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.nameLabel")), {
@@ -367,9 +360,7 @@ describe("SmartListsAccordionContent", () => {
 
     expect(screen.getByText(i18n.t("library.smartLists.previewCount", { count: 3 }))).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(i18n.t("library.smartLists.statusLabel")), {
-      target: { value: "watching" },
-    });
+    chooseSelectValue(screen.getByLabelText(i18n.t("library.smartLists.statusLabel")), "watching");
 
     expect(useSmartListMatchesMock).toHaveBeenLastCalledWith(
       expect.objectContaining({ status: "watching", mediaType: DEFAULT_SMART_LIST_RULES.mediaType })

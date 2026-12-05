@@ -8,6 +8,7 @@ import { DesignSystemPage } from "../design-system-page";
 import { componentInventory } from "../design-system/catalog-data";
 import type * as LibraryRepositoryModule from "@/features/library/library-repository";
 import type * as ProgressRepositoryModule from "@/features/progress/progress-repository";
+import { chooseSelectValue } from "@/shared/test-utils";
 
 vi.mock("@/features/preferences/use-preferences", () => ({
   usePreferences: () => ({
@@ -83,7 +84,7 @@ describe("DesignSystemPage", () => {
     // From the inventory itself, so adding a component doesn't mean editing a count here.
     expect(screen.getByText(`${componentInventory.length} components shown`)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Component group"), { target: { value: "UI primitives" } });
+    chooseSelectValue(screen.getByLabelText("Component group"), "UI primitives");
     expect(
       screen.getByText(
         `${componentInventory.filter((entry) => entry.group === "UI primitives").length} components shown`

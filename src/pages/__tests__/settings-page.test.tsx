@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import i18n from "@/i18n";
 import { SettingsPage } from "../settings-page";
+import { chooseSelectValue, selectedValue } from "@/shared/test-utils";
 
 // Same pattern as tracking-list.test.tsx: no RouterProvider exists in this
 // render, so Link is stubbed down to a plain anchor.
@@ -438,7 +439,7 @@ describe("SettingsPage — preferences", () => {
     await screen.findByText("Default profile");
 
     const languageSelect = screen.getByRole("combobox", { name: "Language" });
-    fireEvent.change(languageSelect, { target: { value: "fr" } });
+    chooseSelectValue(languageSelect, "fr");
 
     await waitFor(() => expect(updatePreferenceMock).toHaveBeenCalledWith("language", "fr"));
     await waitFor(() => expect(i18n.language).toBe("fr"));
@@ -449,7 +450,7 @@ describe("SettingsPage — preferences", () => {
     await screen.findByText("Default profile");
 
     const regionSelect = screen.getByRole("combobox", { name: "TMDB region" });
-    fireEvent.change(regionSelect, { target: { value: "US" } });
+    chooseSelectValue(regionSelect, "US");
 
     await waitFor(() => expect(updatePreferenceMock).toHaveBeenCalledWith("region", "US"));
   });
@@ -493,8 +494,8 @@ describe("SettingsPage — preferences", () => {
   it("lets the viewer configure release reminders, including the release day itself", async () => {
     renderPage();
     const select = await screen.findByRole("combobox", { name: "Remind me before a release" });
-    await waitFor(() => expect(select).toHaveValue("24"));
-    fireEvent.change(select, { target: { value: "0" } });
+    await waitFor(() => expect(selectedValue(select)).toBe(String("24")));
+    chooseSelectValue(select, "0");
     await waitFor(() => expect(updatePreferenceMock).toHaveBeenCalledWith("notifyHoursBefore", 0));
     expect(requestPermissionMock).not.toHaveBeenCalled();
   });
@@ -590,7 +591,7 @@ describe("SettingsPage — preferences", () => {
     await screen.findByText("Default profile");
 
     const frequencySelect = screen.getByRole("combobox", { name: "Check frequency" });
-    fireEvent.change(frequencySelect, { target: { value: "12" } });
+    chooseSelectValue(frequencySelect, "12");
 
     await waitFor(() => expect(updatePreferenceMock).toHaveBeenCalledWith("availabilityCheckIntervalHours", 12));
   });
@@ -624,10 +625,12 @@ describe("SettingsPage — preferences", () => {
     await screen.findByText("Default profile");
 
     const regionSelect = screen.getByRole("combobox", { name: "TMDB region" });
-    fireEvent.change(regionSelect, { target: { value: "US" } });
+    chooseSelectValue(regionSelect, "US");
     await waitFor(() => expect(regionSelect).toBeDisabled());
-    fireEvent.change(regionSelect, { target: { value: "GB" } });
+    // While the write is pending the select cannot be opened, so a second choice cannot be made.
+    fireEvent.click(regionSelect);
 
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(updatePreferenceMock).toHaveBeenCalledTimes(1);
   });
 

@@ -5,6 +5,7 @@ import type { PropsWithChildren } from "react";
 import i18n from "@/i18n";
 import { TrackingList } from "@/components/media/tracking/tracking-list";
 import type { Episode, EpisodeProgress, TrackingEntry } from "@/types/media";
+import { chooseSelectValue } from "@/shared/test-utils";
 
 const useTrackingMock = vi.fn();
 const useAvailabilityAlertsMock = vi.fn();
@@ -453,7 +454,7 @@ describe("TrackingList", () => {
     expect(screen.getByText("Zeta Movie")).toBeInTheDocument();
     expect(screen.getByText("Alpha Movie")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Filter by platform"), { target: { value: "337" } });
+    chooseSelectValue(screen.getByLabelText("Filter by platform"), "337");
 
     expect(screen.getByText("Alpha Movie")).toBeInTheDocument();
     expect(screen.queryByText("Zeta Movie")).not.toBeInTheDocument();
