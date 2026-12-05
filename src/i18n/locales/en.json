@@ -863,7 +863,8 @@
       "profileSwitcher": {
         "title": "Switch profiles",
         "body": "Everyone in the household gets their own library — switch between profiles anytime."
-      }
+      },
+      "unavailable": "The tour has nothing to point at on this screen. Go back to the home page and try again."
     }
   },
   "tracking": {

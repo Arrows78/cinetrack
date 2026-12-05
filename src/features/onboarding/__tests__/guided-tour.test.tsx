@@ -51,6 +51,48 @@ describe("GuidedTour", () => {
     expect(onFinish).not.toHaveBeenCalled();
   });
 
+  it("tells the caller, once, when no step has a visible target", () => {
+    const onUnavailable = vi.fn();
+    const { rerender } = render(<GuidedTour onFinish={vi.fn()} onUnavailable={onUnavailable} />);
+    rerender(<GuidedTour onFinish={vi.fn()} onUnavailable={onUnavailable} />);
+
+    expect(onUnavailable).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not report unavailable when there is something to show", () => {
+    const onUnavailable = vi.fn();
+    renderTargets(TOUR_TARGETS);
+    render(<GuidedTour onFinish={vi.fn()} onUnavailable={onUnavailable} />);
+
+    expect(onUnavailable).not.toHaveBeenCalled();
+  });
+
+  it("finds a target that exists twice when the first copy is hidden (sidebar link vs mobile tab)", () => {
+    const hidden = document.createElement("a");
+    hidden.setAttribute("data-tour", "tour-library");
+    const shown = document.createElement("a");
+    shown.setAttribute("data-tour", "tour-library");
+    document.body.append(hidden, shown);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const visible = this === shown;
+      return {
+        top: 100,
+        left: 100,
+        bottom: 140,
+        right: 200,
+        width: visible ? 100 : 0,
+        height: visible ? 40 : 0,
+        x: 100,
+        y: 100,
+        toJSON: () => "",
+      };
+    });
+
+    render(<GuidedTour onFinish={vi.fn()} />);
+
+    expect(screen.getByRole("dialog", { name: i18n.t("onboarding.tour.library.title") })).toBeInTheDocument();
+  });
+
   it("shows the first step pointing at the first visible target", () => {
     renderTargets(TOUR_TARGETS);
     render(<GuidedTour onFinish={vi.fn()} />);

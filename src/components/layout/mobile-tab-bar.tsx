@@ -4,7 +4,7 @@ import { MoreHorizontal } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 import { useNavigationItems, type NavigationItem } from "@/shared/constants/navigation";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { SidebarNav, TOUR_TARGET_BY_ROUTE } from "@/components/layout/sidebar-nav";
 import { useUiStore } from "@/store/ui-store";
 
 // The app's daily loop — check the personalized feed, decide what to watch
@@ -23,6 +23,7 @@ function TabLink({ item, isActive }: { item: NavigationItem; isActive: boolean }
     <Link
       to={item.to}
       aria-current={isActive ? "page" : undefined}
+      data-tour={TOUR_TARGET_BY_ROUTE[item.to]}
       className={cn(
         "flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[0.6875rem] font-medium transition-colors",
         isActive ? "text-primary" : "text-muted-foreground"

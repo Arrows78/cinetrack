@@ -10,8 +10,13 @@ import { MobileTabBar } from "../mobile-tab-bar";
 const routerState = { pathname: "/" };
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, onClick }: PropsWithChildren<{ to: string; onClick?: () => void }>) => (
-    <a href={to} onClick={onClick}>
+  Link: ({
+    children,
+    to,
+    onClick,
+    "data-tour": dataTour,
+  }: PropsWithChildren<{ to: string; onClick?: () => void; "data-tour"?: string }>) => (
+    <a href={to} onClick={onClick} data-tour={dataTour}>
       {children}
     </a>
   ),
@@ -74,6 +79,18 @@ describe("MobileTabBar", () => {
     expect(screen.getByRole("link", { name: i18n.t("nav.watchTonight") })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: i18n.t("nav.library") })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: i18n.t("common.more") })).toBeInTheDocument();
+  });
+
+  it("tags the tabs the guided tour can point at, so the tour works on a phone", () => {
+    routerState.pathname = "/";
+    renderTabBar();
+
+    expect(screen.getByRole("link", { name: i18n.t("nav.library") })).toHaveAttribute("data-tour", "tour-library");
+    expect(screen.getByRole("link", { name: i18n.t("nav.watchTonight") })).toHaveAttribute(
+      "data-tour",
+      "tour-watch-tonight"
+    );
+    expect(screen.getByRole("link", { name: i18n.t("nav.home") })).not.toHaveAttribute("data-tour");
   });
 
   it("opens the full navigation in a sheet from the More tab", () => {

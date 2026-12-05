@@ -1,5 +1,5 @@
 import { defaultPreferences } from "@/shared/constants/preferences-schema";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
@@ -7,6 +7,7 @@ import { cn } from "@/shared/lib/cn";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconTooltip } from "@/components/ui/tooltip";
+import { toast } from "@/components/ui/use-toast";
 import { CommandPalette } from "@/components/desktop/command-palette";
 import { ProfileSwitcher } from "@/components/layout/profile-switcher";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
@@ -59,6 +60,14 @@ export function AppShell() {
     window.addEventListener("cinetrack:guided-tour", onRequestTour);
     return () => window.removeEventListener("cinetrack:guided-tour", onRequestTour);
   }, []);
+  // A tour the user asked for that has nothing to point at says so and resets,
+  // so asking again later works; the automatic one stays quiet and retries on
+  // the next launch.
+  const handleTourUnavailable = useCallback(() => {
+    if (!forceTour) return;
+    setForceTour(false);
+    toast({ description: t("onboarding.tour.unavailable") });
+  }, [forceTour, t]);
   // Auto-triggers exactly once, only for an install that actually went
   // through OnboardingScreen (see tour_completed's own doc comment in
   // src-tauri/src/preferences/models.rs for why an existing install
@@ -187,6 +196,7 @@ export function AppShell() {
       <CommandPalette />
       {showTour && (
         <GuidedTour
+          onUnavailable={handleTourUnavailable}
           onFinish={() => {
             setForceTour(false);
             setTourDismissed(true);

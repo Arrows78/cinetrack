@@ -36,6 +36,8 @@ vi.mock("@/components/desktop/command-palette", () => ({
   CommandPalette: () => <div data-testid="command-palette" />,
 }));
 
+const toastSpy = vi.hoisted(() => vi.fn());
+vi.mock("@/components/ui/use-toast", () => ({ toast: toastSpy }));
 vi.mock("@/components/layout/mobile-tab-bar", () => ({
   MobileTabBar: () => <div data-testid="mobile-tab-bar" />,
 }));
@@ -264,6 +266,27 @@ describe("AppShell", () => {
       // The write failed, so the stored flag is still false — the tour must
       // not trap the user behind a dialog they already dismissed.
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("tells the user, and can be asked again, when a requested tour has nothing visible to point at", async () => {
+      preferencesData = { sidebarCollapsed: false, onboardingCompleted: true, tourCompleted: true };
+      render(<AppShell />);
+
+      window.dispatchEvent(new Event("cinetrack:guided-tour"));
+      await waitFor(() =>
+        expect(toastSpy).toHaveBeenCalledWith({ description: i18n.t("onboarding.tour.unavailable") })
+      );
+
+      // Asking a second time works instead of being swallowed by a stuck flag.
+      window.dispatchEvent(new Event("cinetrack:guided-tour"));
+      await waitFor(() => expect(toastSpy).toHaveBeenCalledTimes(2));
+    });
+
+    it("stays quiet when the automatic tour has nothing visible yet", () => {
+      preferencesData = { sidebarCollapsed: false, onboardingCompleted: true, tourCompleted: false };
+      render(<AppShell />);
+
+      expect(toastSpy).not.toHaveBeenCalled();
     });
   });
 });

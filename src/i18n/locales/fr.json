@@ -863,7 +863,8 @@
       "profileSwitcher": {
         "title": "Changer de profil",
         "body": "Chaque membre du foyer a sa propre bibliothèque — changez de profil à tout moment."
-      }
+      },
+      "unavailable": "La visite n'a rien à montrer sur cet écran. Revenez à l'accueil et réessayez."
     }
   },
   "tracking": {

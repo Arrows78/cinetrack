@@ -33,16 +33,21 @@ const GAP = 12;
 const RING_PADDING = 6;
 
 function findVisibleTarget(target: string): HTMLElement | null {
-  const element = document.querySelector<HTMLElement>(`[data-tour="${target}"]`);
-  if (!element) return null;
+  // Every match, not the first: the same target can exist twice (the desktop
+  // sidebar's link and the mobile tab bar's), and the first in the DOM is
+  // often the one a breakpoint hides.
+  const elements = document.querySelectorAll<HTMLElement>(`[data-tour="${target}"]`);
+  return Array.from(elements).find(isVisible) ?? null;
+}
+
+function isVisible(element: HTMLElement): boolean {
   const rect = element.getBoundingClientRect();
   // Filters out a `display:none` target — e.g. the desktop sidebar below
   // the `lg` breakpoint (see app-shell.tsx) — rather than pointing the tour
   // at something the user can't actually see. This app-shell split is live
   // in the shipped desktop build, not vestigial (see CLAUDE.md), so a
-  // narrow window genuinely has no sidebar to highlight; the tour targets
-  // the desktop sidebar only for now, kept deliberately minimal.
-  return rect.width > 0 && rect.height > 0 ? element : null;
+  // narrow window shows the mobile tab bar's own targets instead.
+  return rect.width > 0 && rect.height > 0;
 }
 
 /**
@@ -51,10 +56,10 @@ function findVisibleTarget(target: string): HTMLElement | null {
  * doesn't need to be fancier than that), and a positioned tooltip card with
  * Back/Next/Skip. Steps whose target isn't currently visible are dropped
  * up front; if that leaves nothing to show, this renders nothing and
- * doesn't call `onFinish` — see guided-tour usage in app-shell.tsx for why
- * that's safe to just retry on a later, wider-window launch.
+ * doesn't call `onFinish` (it calls `onUnavailable` instead, so the caller can
+ * tell the user) — safe to just retry on a later launch.
  */
-export function GuidedTour({ onFinish }: { onFinish: () => void }) {
+export function GuidedTour({ onFinish, onUnavailable }: { onFinish: () => void; onUnavailable?: () => void }) {
   const { t } = useTranslation();
   // Only the steps (not their elements) are fixed at mount: the sidebar can
   // remount while the tour is open, which would leave a held element
@@ -67,6 +72,13 @@ export function GuidedTour({ onFinish }: { onFinish: () => void }) {
   const nextButtonRef = useRef<HTMLButtonElement>(null);
 
   const currentStep = steps[index];
+
+  // Nothing to point at (no target is visible on this screen): say so, so a
+  // tour the user asked for never just does nothing.
+  const hasNoSteps = steps.length === 0;
+  useEffect(() => {
+    if (hasNoSteps) onUnavailable?.();
+  }, [hasNoSteps, onUnavailable]);
 
   useLayoutEffect(() => {
     if (!currentStep) return;

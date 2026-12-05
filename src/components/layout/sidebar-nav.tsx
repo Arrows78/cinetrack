@@ -33,7 +33,7 @@ interface NavLinkProps {
 // guided-tour.tsx) — tagging them here, right where they're rendered,
 // keeps that pairing obvious instead of hand-duplicating this route list
 // in a second place.
-const TOUR_TARGET_BY_ROUTE: Partial<Record<string, string>> = {
+export const TOUR_TARGET_BY_ROUTE: Partial<Record<string, string>> = {
   "/library": "tour-library",
   "/watch-tonight": "tour-watch-tonight",
   "/settings": "tour-settings",
