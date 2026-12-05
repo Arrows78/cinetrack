@@ -30,6 +30,8 @@ interface SidebarNavProps {
   onNavigate?: () => void;
 }
 
+const SIDEBAR_PILL_ID = "sidebar-active-pill";
+
 interface NavLinkProps {
   item: NavigationItem;
   collapsed: boolean;
@@ -56,7 +58,7 @@ function NavLink({ item, collapsed, isActive, onNavigate }: NavLinkProps) {
       {/* The active frame is one element that slides to whichever link is active. */}
       {isActive ? (
         <motion.span
-          layoutId="sidebar-active-pill"
+          layoutId={SIDEBAR_PILL_ID}
           transition={SPRING.snappy}
           aria-hidden="true"
           className="absolute inset-0 -z-10 rounded-2xl bg-primary/15 shadow-glow"

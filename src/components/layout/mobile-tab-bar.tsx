@@ -19,11 +19,13 @@ function isItemActive(item: NavigationItem, pathname: string): boolean {
   return pathname === item.to || pathname.startsWith(`${item.to}/`);
 }
 
+const TAB_PILL_ID = "tab-active-pill";
+
 // One frame behind the active tab that slides to whichever tab becomes active.
 function ActiveTabPill() {
   return (
     <motion.span
-      layoutId="tab-active-pill"
+      layoutId={TAB_PILL_ID}
       transition={SPRING.snappy}
       aria-hidden="true"
       className="absolute inset-0 -z-10 rounded-2xl bg-primary/10"

@@ -4,6 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { AnimatedCheck } from "@/components/motion/animated-check";
 import { IconTooltip } from "@/components/ui/tooltip";
+import { haptics } from "@/shared/lib/haptics";
 import { cn } from "@/shared/lib/cn";
 import { SPRING, cascadeDelayMs } from "@/shared/motion/tokens";
 
@@ -77,6 +78,8 @@ export function SeenToggleButton({
     event.preventDefault();
     event.stopPropagation();
     setClickedHere(true);
+    // Ticking off feels like something; un-ticking is a quiet undo.
+    if (!seen) haptics.tap();
     setJustChecked(true);
     try {
       await onToggle();

@@ -120,4 +120,14 @@ describe("DatePicker", () => {
 
     expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
   });
+
+  it("opens with the keyboard on the selected day, not on the previous-month arrow (whose tooltip would pop open)", async () => {
+    render(<Harness initial="2026-03-12" />);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Start/ }));
+
+    const day = await screen.findByRole("button", { name: /March 12th, 2026/ });
+    await waitFor(() => expect(day).toHaveFocus());
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
 });

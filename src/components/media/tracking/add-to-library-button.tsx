@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { PopSwap } from "@/components/motion/pop-swap";
+import { haptics } from "@/shared/lib/haptics";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAddToLibraryToggle } from "@/features/library/use-add-to-library-toggle";
@@ -13,7 +14,14 @@ export function AddToLibraryButton({ media }: { media: MediaSummary }) {
 
   return (
     <>
-      <Button variant={isInLibrary ? "secondary" : "default"} onClick={() => void toggle()} disabled={isSaving}>
+      <Button
+        variant={isInLibrary ? "secondary" : "default"}
+        onClick={() => {
+          haptics.tap();
+          void toggle();
+        }}
+        disabled={isSaving}
+      >
         <PopSwap stateKey={isInLibrary}>
           {isInLibrary ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
         </PopSwap>

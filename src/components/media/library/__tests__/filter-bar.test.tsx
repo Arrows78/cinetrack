@@ -20,4 +20,22 @@ describe("FilterBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Series" }));
     expect(onChange).toHaveBeenCalledWith("series");
   });
+
+  it("draws one selection frame, inside the selected option, and moves it with the choice", () => {
+    const options = [
+      { value: "a", label: "Alpha" },
+      { value: "b", label: "Beta" },
+    ];
+    const { rerender } = render(
+      <FilterBar value="a" options={options} onChange={() => undefined} groupLabel="Letters" />
+    );
+    const frames = () => document.querySelectorAll('button > span[aria-hidden="true"]');
+    expect(frames()).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Alpha" }).contains(frames()[0] ?? null)).toBe(true);
+
+    rerender(<FilterBar value="b" options={options} onChange={() => undefined} groupLabel="Letters" />);
+
+    expect(frames()).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Beta" }).contains(frames()[0] ?? null)).toBe(true);
+  });
 });

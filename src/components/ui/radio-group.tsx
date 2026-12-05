@@ -1,7 +1,10 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { LayoutGroup, motion } from "framer-motion";
+import { haptics } from "@/shared/lib/haptics";
 import { cn } from "@/shared/lib/cn";
 import { SPRING } from "@/shared/motion/tokens";
+
+const SELECTION_FRAME_ID = "radio-group-selection";
 
 export interface RadioGroupOption<TValue extends string> {
   value: TValue;
@@ -43,6 +46,7 @@ export function RadioGroup<TValue extends string>({
   const move = (to: number) => {
     const target = options[(to + options.length) % options.length];
     if (!target) return;
+    haptics.select();
     onValueChange(target.value);
     refs.current[(to + options.length) % options.length]?.focus();
   };
@@ -82,7 +86,10 @@ export function RadioGroup<TValue extends string>({
               aria-checked={selected}
               tabIndex={index === tabStopIndex ? 0 : -1}
               disabled={disabled}
-              onClick={() => onValueChange(option.value)}
+              onClick={() => {
+                if (!selected) haptics.select();
+                onValueChange(option.value);
+              }}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cn(
                 "relative cursor-pointer rounded-2xl border border-border p-3 text-left transition-colors hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
@@ -91,7 +98,7 @@ export function RadioGroup<TValue extends string>({
               {/* The selection frame: one element that moves between options. */}
               {selected ? (
                 <motion.span
-                  layoutId="radio-group-selection"
+                  layoutId={SELECTION_FRAME_ID}
                   transition={SPRING.snappy}
                   aria-hidden="true"
                   className="pointer-events-none absolute -inset-px rounded-2xl border border-primary bg-primary/[0.06]"

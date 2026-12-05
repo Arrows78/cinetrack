@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { PopSwap } from "@/components/motion/pop-swap";
+import { haptics } from "@/shared/lib/haptics";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { IconTooltip } from "@/components/ui/tooltip";
 import { useAddToLibraryToggle } from "@/features/library/use-add-to-library-toggle";
@@ -31,7 +32,10 @@ export function AddToLibraryIconButton({ media, size = "md" }: { media: MediaSum
           aria-label={label}
           aria-pressed={isInLibrary}
           disabled={isSaving}
-          onClick={() => void toggle()}
+          onClick={() => {
+            haptics.tap();
+            void toggle();
+          }}
           className={cn(
             "flex shrink-0 items-center justify-center rounded-full border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             sizeClasses[size],

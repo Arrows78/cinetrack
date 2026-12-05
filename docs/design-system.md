@@ -148,6 +148,7 @@ Every micro-interaction is built from one shared module, never ad hoc values:
 - **Overlays share one language**: dialogs, popovers and sheets enter and leave with the `dialog-*` / `sheet-*` keyframes in `src/styles/index.css` (the `scale` / `translate` properties, so they compose with centring transforms), applied through `DIALOG_*_CLASSNAME`, `Sheet` and `Popover` — a new overlay uses those, not its own animation.
 - **Motion off means the end state, instantly.** CSS transitions are flattened by the `.reduce-motion` rule and the OS media query; Framer Motion by `MotionPreferenceGate`; whatever neither reaches (a number counting, an SVG path drawing) reads `useMotionAllowed()`. Nothing carries meaning only through motion.
 - **No layout shift, no loops near text.** A loading `Button` keeps its width; a counter keeps its text; nothing decorative repeats.
+- **Haptics on a phone** (`haptics.tap/press/select/success`, `src/shared/lib/haptics.ts`) for the few actions worth feeling — ticking something off, adding to the library, moving a selection, a swipe crossing its threshold. A no-op off mobile, never awaited, never allowed to fail the action it confirms.
 - **Reusable pieces**: `AnimatedCheck` (a check that draws), `AnimatedNumber` (a number that rolls to its value, landing on it exactly).
 
 Both the app preference and `prefers-reduced-motion` are honored. CSS motion is reduced in `src/styles/index.css`; Framer Motion is controlled by `MotionPreferenceGate`.

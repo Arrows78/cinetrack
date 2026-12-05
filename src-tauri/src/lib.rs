@@ -161,7 +161,9 @@ pub fn run() {
 
     #[cfg(mobile)]
     {
-        builder = builder.plugin(tauri_plugin_sharekit::init());
+        builder = builder
+            .plugin(tauri_plugin_sharekit::init())
+            .plugin(tauri_plugin_haptics::init());
     }
 
     builder

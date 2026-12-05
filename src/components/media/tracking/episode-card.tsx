@@ -13,6 +13,7 @@ import { IconTooltip } from "@/components/ui/tooltip";
 import { useSpoilerProtection } from "@/components/media/tracking/use-spoiler-protection";
 import { hasAired } from "@/features/progress/use-progress";
 import { useIsTouchDevice } from "@/hooks/use-is-touch-device";
+import { haptics } from "@/shared/lib/haptics";
 import { cn } from "@/shared/lib/cn";
 import { MEDIA_POSTER_OVERLAY_CLASSNAME } from "@/shared/constants/decorative-gradients";
 import {
@@ -86,6 +87,8 @@ export function EpisodeCard({
   };
   const handleSwipeEnd = () => {
     if (Math.abs(dragX.get()) < SWIPE_TOGGLE_THRESHOLD_PX) return;
+    // The gesture crossed its threshold: a firmer tap than a button press.
+    haptics.press();
     if (watched) requestUnmark(true);
     else onToggleSeen();
   };

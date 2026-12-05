@@ -9,9 +9,11 @@ import { TWEEN_BASE } from "@/shared/motion/tokens";
  * the rows already on the page from animating in when it first appears.
  * Overflow is clipped only while folding, so a focus ring is never cut off.
  */
+const FOLDING = { opacity: 0, height: 0, overflow: "hidden" } as const;
+
 export function CollapsingItem({ children }: { children: ReactNode }) {
   return (
-    <motion.div layout="position" exit={{ opacity: 0, height: 0, overflow: "hidden" }} transition={TWEEN_BASE}>
+    <motion.div layout="position" exit={FOLDING} transition={TWEEN_BASE}>
       {children}
     </motion.div>
   );

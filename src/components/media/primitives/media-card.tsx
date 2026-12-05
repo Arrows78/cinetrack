@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Bookmark, BookmarkCheck, Check } from "lucide-react";
+import { haptics } from "@/shared/lib/haptics";
 import { PopSwap } from "@/components/motion/pop-swap";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -46,6 +47,7 @@ function AddToLibraryQuickAction({ media }: { media: MediaSummary }) {
           aria-pressed={isInLibrary}
           disabled={isSaving}
           onClick={() => {
+            haptics.tap();
             void toggle();
           }}
           className={quickActionButtonClassName}

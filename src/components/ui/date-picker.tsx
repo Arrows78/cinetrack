@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/shared/lib/cn";
 import { formatDate } from "@/shared/utils/format";
 import { toDateInputValue } from "@/shared/utils/watch-date";
+
+// The calendar's one tab stop: the day the keyboard is on.
+const FOCUSED_DAY_SELECTOR = '[role="grid"] button[tabindex="0"]';
 
 /**
  * Picks one day: a field-looking trigger showing the formatted date, opening a
@@ -42,6 +45,7 @@ export function DatePicker({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const formatted = value ? formatDate(value) : null;
 
   const pick = (day: string) => {
@@ -69,7 +73,17 @@ export function DatePicker({
           <CalendarIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
       </PopoverTrigger>
-      <PopoverContent aria-label={label}>
+      <PopoverContent
+        ref={contentRef}
+        aria-label={label}
+        // Radix would focus the first button, the "previous month" arrow, which
+        // opens its tooltip the moment the calendar appears. Focus lands on the
+        // day the keyboard is on instead (the selected day, else today).
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          contentRef.current?.querySelector<HTMLElement>(FOCUSED_DAY_SELECTOR)?.focus();
+        }}
+      >
         {/* Keyed on the value so the grid reopens on the selected day. */}
         <Calendar key={value || "none"} value={value} onSelect={pick} min={min} max={max} />
         <div className="mt-2 flex items-center justify-between border-t border-border pt-2">

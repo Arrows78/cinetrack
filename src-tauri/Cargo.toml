@@ -82,6 +82,9 @@ tauri-plugin-updater = "2.14.1"
 # so this uses the raw target_os list instead of `cfg(mobile)`.
 [target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
 tauri-plugin-sharekit = "0.3"
+# Light haptic feedback (marking watched, adding to the library) on a phone —
+# same target gate as sharekit above, since it only exists on mobile.
+tauri-plugin-haptics = "2.4"
 
 # Native "sorry, something went wrong" dialog for the one failure mode that
 # happens before any window (or even the webview) exists: a second startup

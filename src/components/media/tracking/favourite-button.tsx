@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Heart } from "lucide-react";
+import { haptics } from "@/shared/lib/haptics";
 import { PopSwap } from "@/components/motion/pop-swap";
 import { Button } from "@/components/ui/button";
 import { IconTooltip } from "@/components/ui/tooltip";
@@ -36,6 +37,7 @@ export function FavouriteButton({ media }: { media: MediaSummary }) {
         onClick={() => {
           // The failure toast comes from the app-wide MutationCache handler;
           // this only keeps the rejection from escaping the click handler.
+          haptics.tap();
           library.save({ favourite: !favourite }).catch((error: unknown) => {
             logger.error(`Favourite toggle failed for ${media.mediaType} ${media.id}: ${error}`);
           });
