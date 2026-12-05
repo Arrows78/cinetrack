@@ -2,7 +2,12 @@ import { defaultPreferences } from "@/shared/constants/preferences-schema";
 import { useTranslation } from "react-i18next";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { PanelLeftClose, PanelLeft, Moon, Sun, Monitor, LogOut } from "lucide-react";
-import { navigationSections, useNavigationItems, type NavigationItem } from "@/shared/constants/navigation";
+import {
+  TOUR_TARGET_BY_ROUTE,
+  navigationSections,
+  useNavigationItems,
+  type NavigationItem,
+} from "@/shared/constants/navigation";
 import { cn } from "@/shared/lib/cn";
 import { BrandMarkIcon } from "@/components/layout/brand-mark-icon";
 import { ProfileSwitcher } from "@/components/layout/profile-switcher";
@@ -28,16 +33,6 @@ interface NavLinkProps {
   isActive: boolean;
   onNavigate?: () => void;
 }
-
-// A handful of routes double as GuidedTour targets (see
-// guided-tour.tsx) — tagging them here, right where they're rendered,
-// keeps that pairing obvious instead of hand-duplicating this route list
-// in a second place.
-export const TOUR_TARGET_BY_ROUTE: Partial<Record<string, string>> = {
-  "/library": "tour-library",
-  "/watch-tonight": "tour-watch-tonight",
-  "/settings": "tour-settings",
-};
 
 function NavLink({ item, collapsed, isActive, onNavigate }: NavLinkProps) {
   const Icon = item.icon;

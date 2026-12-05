@@ -64,3 +64,13 @@ export const useNavigationItems = () => {
     label: t(`nav.${item.translationKey}`, { defaultValue: item.label }),
   })) as readonly NavigationItem[];
 };
+
+// A handful of routes double as GuidedTour targets (see
+// features/onboarding/guided-tour.tsx) — tagged where they are rendered (the
+// desktop sidebar and the mobile tab bar), from this one list instead of a
+// second copy of the route list in each.
+export const TOUR_TARGET_BY_ROUTE: Partial<Record<string, string>> = {
+  "/library": "tour-library",
+  "/watch-tonight": "tour-watch-tonight",
+  "/settings": "tour-settings",
+};

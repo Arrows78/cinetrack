@@ -17,7 +17,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/shared/lib/cn";
-import { getDateLocale } from "@/shared/utils/format";
+import { formatMonthYear, getDateLocale } from "@/shared/utils/format";
 import { toDateInputValue } from "@/shared/utils/watch-date";
 
 /**
@@ -119,7 +119,7 @@ export function Calendar({
           </Button>
         </IconTooltip>
         <p className="text-body-sm font-semibold capitalize" aria-live="polite">
-          {format(month, "LLLL yyyy", { locale })}
+          {formatMonthYear(month)}
         </p>
         <IconTooltip label={t("common.datePicker.nextMonth")}>
           <Button
@@ -134,7 +134,7 @@ export function Calendar({
           </Button>
         </IconTooltip>
       </div>
-      <div ref={gridRef} role="grid" aria-label={format(month, "LLLL yyyy", { locale })} onKeyDown={onKeyDown}>
+      <div ref={gridRef} role="grid" aria-label={formatMonthYear(month)}>
         <div role="row" className="grid grid-cols-7">
           {weekdays.map((day) => (
             <span
@@ -162,6 +162,7 @@ export function Calendar({
                     aria-label={format(day, "PPPP", { locale })}
                     aria-current={isToday ? "date" : undefined}
                     onClick={() => onSelect(toDateInputValue(day))}
+                    onKeyDown={onKeyDown}
                     className={cn(
                       "flex size-9 w-full cursor-pointer items-center justify-center rounded-xl text-body-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-30 pointer-coarse:min-h-11",
                       isSelected

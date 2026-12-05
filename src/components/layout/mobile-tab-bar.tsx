@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { MoreHorizontal } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
-import { useNavigationItems, type NavigationItem } from "@/shared/constants/navigation";
+import { TOUR_TARGET_BY_ROUTE, useNavigationItems, type NavigationItem } from "@/shared/constants/navigation";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { SidebarNav, TOUR_TARGET_BY_ROUTE } from "@/components/layout/sidebar-nav";
+import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { useUiStore } from "@/store/ui-store";
 
 // The app's daily loop — check the personalized feed, decide what to watch

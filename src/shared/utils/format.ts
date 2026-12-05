@@ -237,5 +237,9 @@ export const formatBytes = (bytes: number): string => {
  * value here: `new Date("2026-07-01")` is UTC midnight, which west of UTC is
  * still June 30 and would label the month before.
  */
+/** "March 2026" / "mars 2026" for a date — the heading of a month view. */
+export const formatMonthYear = (date: Date): string =>
+  new Intl.DateTimeFormat(i18n.language, { month: "long", year: "numeric" }).format(date);
+
 export const formatMonthLabel = (month: string): string =>
   new Intl.DateTimeFormat(i18n.language, { month: "long", year: "numeric" }).format(parseISO(`${month}-01`));
