@@ -5,6 +5,9 @@ import i18n from "@/i18n";
 const isFrench = () => (i18n.language ?? "").toLowerCase().startsWith("fr");
 const dateLocale = () => (isFrench() ? fr : enUS);
 
+/** The date-fns locale for the interface language — what a calendar needs to name its weekdays and start its week. */
+export const getDateLocale = dateLocale;
+
 export type TmdbImageSize = "w92" | "w185" | "w342" | "w500" | "w780" | "original";
 
 export const buildTmdbImageUrl = (path: string | null | undefined, size: TmdbImageSize = "w780") =>

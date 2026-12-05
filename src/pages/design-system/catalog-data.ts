@@ -1562,6 +1562,30 @@ export const componentInventory = [
     "Creates semantic horizontal or vertical separation."
   ),
   component(
+    "Calendar",
+    "components/ui/calendar.tsx",
+    "UI primitives",
+    "primitive",
+    "reference",
+    "Month grid for picking one day, with locale-aware weekdays, min/max and full keyboard navigation."
+  ),
+  component(
+    "DatePicker",
+    "components/ui/date-picker.tsx",
+    "UI primitives",
+    "primitive",
+    "reference",
+    "Field-style trigger opening a themed calendar; replaces the native date input. Value is a YYYY-MM-DD string."
+  ),
+  component(
+    "Popover",
+    "components/ui/popover.tsx",
+    "UI primitives",
+    "primitive",
+    "reference",
+    "Non-modal floating panel anchored to its trigger, above dialogs (z-popover)."
+  ),
+  component(
     "RadioGroup",
     "components/ui/radio-group.tsx",
     "UI primitives",

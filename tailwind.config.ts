@@ -51,6 +51,8 @@ const config: Config = {
         foreground: "hsl(var(--foreground))",
         card: "hsl(var(--card))",
         "card-foreground": "hsl(var(--card-foreground))",
+        popover: "hsl(var(--popover))",
+        "popover-foreground": "hsl(var(--popover-foreground))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -150,6 +152,7 @@ const config: Config = {
         dropdown: "40",
         overlay: "50", // matches Sheet/Dialog's existing z-50
         modal: "50",
+        popover: "55", // a picker opened from inside a Dialog/Sheet (z-50) must sit above it, and below toast
         toast: "60",
         tooltip: "70", // above toast — a hover hint should never hide behind one
         "command-palette": "100", // matches command-palette.tsx's existing z-[100]

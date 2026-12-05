@@ -402,14 +402,9 @@ describe("HistoryPage", () => {
       expect(lastCall[0].search).toBe("Dune");
     });
 
-    it("pushes a chosen date range into the URL as inclusive ISO bounds, with a removable chip", async () => {
-      renderPage();
+    it("pushes a date picked in the calendar into the URL as inclusive ISO bounds, with a removable chip", async () => {
+      renderPage("?from=2026-01-01&to=2026-01-31");
 
-      fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-01-01" } });
-      fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-01-31" } });
-
-      await waitFor(() => expect(getRouterSearch()).toContain("from=2026-01-01"));
-      expect(getRouterSearch()).toContain("to=2026-01-31");
       await waitFor(() => {
         const lastCall = mockUseHistory.mock.calls[mockUseHistory.mock.calls.length - 1] as [
           { from?: string; to?: string },
@@ -418,11 +413,44 @@ describe("HistoryPage", () => {
         expect(lastCall[0].to).toBe(new Date(2026, 0, 31, 23, 59, 59, 999).toISOString());
       });
 
-      const chipLabel = i18n.t("filters.chips.dateRange", { from: "2026-01-01", to: "2026-01-31" });
-      fireEvent.click(screen.getByRole("button", { name: i18n.t("filters.removeFilter", { filter: chipLabel }) }));
+      // The calendar opens on the month of the current value.
+      fireEvent.click(screen.getByRole("button", { name: /^To date/ }));
+      fireEvent.click(await screen.findByRole("button", { name: /January 15th, 2026/ }));
+
+      await waitFor(() => expect(getRouterSearch()).toContain("to=2026-01-15"));
+      expect(getRouterSearch()).toContain("from=2026-01-01");
+
+      const chipLabel = i18n.t("filters.chips.dateRange", { from: "01 Jan 2026", to: "15 Jan 2026" });
+      fireEvent.click(
+        await screen.findByRole("button", { name: i18n.t("filters.removeFilter", { filter: chipLabel }) })
+      );
 
       await waitFor(() => expect(getRouterSearch()).not.toContain("from"));
       expect(getRouterSearch()).not.toContain("to");
+    });
+
+    it("keeps the range coherent: the end picker cannot go before the start, nor the start after the end", async () => {
+      renderPage("?from=2026-01-10&to=2026-01-20");
+
+      fireEvent.click(screen.getByRole("button", { name: /^To date/ }));
+      expect(await screen.findByRole("button", { name: /January 9th, 2026/ })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /January 10th, 2026/ })).toBeEnabled();
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+
+      await waitFor(() => expect(screen.queryByRole("grid")).not.toBeInTheDocument());
+      fireEvent.click(screen.getByRole("button", { name: /^From date/ }));
+      expect(await screen.findByRole("button", { name: /January 21st, 2026/ })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /January 20th, 2026/ })).toBeEnabled();
+    });
+
+    it("clears one end of the range from its picker", async () => {
+      renderPage("?from=2026-01-01&to=2026-01-31");
+
+      fireEvent.click(screen.getByRole("button", { name: /^From date/ }));
+      fireEvent.click(await screen.findByRole("button", { name: i18n.t("common.datePicker.clear") }));
+
+      await waitFor(() => expect(getRouterSearch()).not.toContain("from="));
+      expect(getRouterSearch()).toContain("to=2026-01-31");
     });
 
     it("asks for confirmation before undoing an entry, then calls it with that entry", async () => {

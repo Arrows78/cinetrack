@@ -2,7 +2,7 @@ import { useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import { DIALOG_CONTENT_CLASSNAME, DIALOG_OVERLAY_CLASSNAME } from "@/components/ui/sheet";
 import { toDateInputValue, watchedAtForDay } from "@/shared/utils/watch-date";
@@ -53,7 +53,7 @@ export function LogWatchDialog({
           </DialogPrimitive.Description>
           <label className="mt-4 grid gap-2 text-body-sm font-medium">
             {t("media.logWatchDateLabel")}
-            <Input type="date" value={day} max={today} onChange={(event) => setDay(event.target.value)} />
+            <DatePicker value={day} max={today} onChange={setDay} label={t("media.logWatchDateLabel")} size="default" />
           </label>
           <Textarea
             className="mt-4 min-h-24"

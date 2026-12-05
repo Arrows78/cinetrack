@@ -30,7 +30,7 @@ import { TimelineSkeleton, TrackedSeriesSkeleton } from "@/components/states/loa
 import { RemoteErrorState } from "@/components/states/remote-error-state";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import { Tile } from "@/components/ui/tile";
 import { IconTooltip } from "@/components/ui/tooltip";
@@ -40,7 +40,7 @@ import { ProgressBar } from "@/components/media/primitives/progress-bar";
 import { SavedFiltersBar } from "@/components/media/library/saved-filters-bar";
 import { SearchBar } from "@/components/media/primitives/search-bar";
 import { SectionHeader } from "@/components/media/primitives/section-header";
-import { formatEpisodeCode, formatRelativeDate, percent } from "@/shared/utils/format";
+import { formatDate, formatEpisodeCode, formatRelativeDate, percent } from "@/shared/utils/format";
 import { useHistory } from "@/features/history/use-history";
 import { isHistoryItemUndoable, useUndoHistoryItem } from "@/features/history/use-undo-history-item";
 import { useTrackedSeries } from "@/features/progress/use-progress";
@@ -301,7 +301,10 @@ export function HistoryPage() {
       ? [
           {
             key: "dateRange",
-            label: t("filters.chips.dateRange", { from: fromDate || "…", to: toDate || "…" }),
+            label: t("filters.chips.dateRange", {
+              from: fromDate ? formatDate(fromDate) : "…",
+              to: toDate ? formatDate(toDate) : "…",
+            }),
             onRemove: () => {
               setFromDate("");
               setToDate("");
@@ -399,22 +402,22 @@ export function HistoryPage() {
             <SearchBar value={query} onChange={setQuery} placeholder={t("history.searchPlaceholder")} />
           </div>
           <div className="flex items-center gap-2">
-            <Input
-              type="date"
-              size="sm"
+            <DatePicker
               value={fromDate}
-              onChange={(event) => setFromDate(event.target.value)}
-              aria-label={t("history.filterFromDate")}
-              className="min-w-0 max-w-40 flex-1"
+              onChange={setFromDate}
+              label={t("history.filterFromDate")}
+              max={toDate || undefined}
+              clearable
+              className="min-w-0 max-w-44 flex-1"
             />
             <span className="h-px w-3 shrink-0 bg-border" aria-hidden="true" />
-            <Input
-              type="date"
-              size="sm"
+            <DatePicker
               value={toDate}
-              onChange={(event) => setToDate(event.target.value)}
-              aria-label={t("history.filterToDate")}
-              className="min-w-0 max-w-40 flex-1"
+              onChange={setToDate}
+              label={t("history.filterToDate")}
+              min={fromDate || undefined}
+              clearable
+              className="min-w-0 max-w-44 flex-1"
             />
           </div>
         </div>

@@ -173,7 +173,14 @@
     "remove": "Retirer",
     "pullToRefresh": "Tirer pour actualiser",
     "releaseToRefresh": "Relâcher pour actualiser",
-    "refreshing": "Actualisation…"
+    "refreshing": "Actualisation…",
+    "datePicker": {
+      "placeholder": "Choisir une date",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "today": "Aujourd'hui",
+      "clear": "Effacer"
+    }
   },
   "theme": {
     "dark": "Sombre",

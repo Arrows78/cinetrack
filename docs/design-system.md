@@ -172,6 +172,8 @@ Use `asChild` to preserve link semantics for navigation while reusing the visual
 
 `RadioGroup` is the single-choice control for a few options that each need a sentence of explanation (an alert's scope, a mode); it is a named `radiogroup` with a single tab stop and arrow-key navigation. An on/off preference is a `SettingToggle`, a long list a `Select`.
 
+Pick a day with `DatePicker` (a themed calendar in a `Popover`), never a native `<input type="date">`, whose OS-drawn control ignores the theme, accent and language. Its value is a `YYYY-MM-DD` string and it takes a mandatory `label`.
+
 Do not use placeholder text as the only label. Error copy should explain the problem and how to correct it.
 
 ### Status and metadata
