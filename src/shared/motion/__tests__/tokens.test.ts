@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CASCADE_MAX_MS, DURATION, EASE_OUT_EXPO, cascadeDelayMs } from "../tokens";
+import { CASCADE_MAX_MS, DURATION, EASE_OUT_EXPO, FADE_IN_CLASSNAME, cascadeDelayMs } from "../tokens";
 
 const css = readFileSync(resolve(__dirname, "../../../styles/index.css"), "utf8");
 
@@ -25,5 +25,14 @@ describe("cascadeDelayMs", () => {
     expect(cascadeDelayMs(3)).toBe(90);
     expect(cascadeDelayMs(-4)).toBe(0);
     expect(cascadeDelayMs(10_000)).toBe(CASCADE_MAX_MS);
+  });
+});
+
+describe("FADE_IN_CLASSNAME", () => {
+  it("names a keyframe that exists in the CSS, on the shared duration token", () => {
+    const keyframe = FADE_IN_CLASSNAME.match(/animation:([a-z-]+)_/)?.[1];
+    expect(keyframe).toBeDefined();
+    expect(css).toContain(`@keyframes ${keyframe}`);
+    expect(FADE_IN_CLASSNAME).toContain("var(--duration-base)");
   });
 });

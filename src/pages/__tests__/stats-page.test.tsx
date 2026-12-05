@@ -234,6 +234,14 @@ describe("StatsPage", () => {
     expect(wrappedRefetch).toHaveBeenCalledTimes(1);
   });
 
+  it("eases the loaded content in instead of snapping over the skeleton", async () => {
+    const { container } = renderPage();
+
+    await screen.findByText("Stats");
+
+    expect(container.firstElementChild?.className).toContain("[animation:overlay-in_");
+  });
+
   it("shows the skeleton while stats or wrapped data is not yet loaded", () => {
     statsState.data = undefined;
     renderPage();

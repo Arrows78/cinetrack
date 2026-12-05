@@ -18,6 +18,8 @@ import { staggerDelayMs } from "@/shared/utils/animation";
 import type { PersonCreditItem } from "@/types/media";
 import fallbackPoster from "@/assets/poster-placeholder.svg";
 import fallbackPortrait from "@/assets/person-placeholder.svg";
+import { cn } from "@/shared/lib/cn";
+import { FADE_IN_CLASSNAME } from "@/shared/motion/tokens";
 
 // Two separate <Link> branches (rather than one with a conditional `to`) so
 // each Link's `to`/`params` pair stays a matched literal — same pattern
@@ -94,7 +96,7 @@ export function PersonDetailPage() {
   ].map((group) => ({ ...group, credits: person.filmography.filter((item) => item.department === group.department) }));
 
   return (
-    <div className="space-y-8">
+    <div className={cn("space-y-8", FADE_IN_CLASSNAME)}>
       {query.isRefetchError ? <DegradedModeBadge /> : null}
       <Panel
         className="flex flex-col gap-5 animate-in sm:flex-row sm:items-start"

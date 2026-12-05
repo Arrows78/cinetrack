@@ -44,6 +44,8 @@ import {
   formatRating,
   formatRuntime,
 } from "@/shared/utils/format";
+import { cn } from "@/shared/lib/cn";
+import { FADE_IN_CLASSNAME } from "@/shared/motion/tokens";
 
 export function EpisodeDetailPage() {
   const { t } = useTranslation();
@@ -165,7 +167,7 @@ export function EpisodeDetailPage() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className={cn("space-y-8", FADE_IN_CLASSNAME)}>
       {seriesQuery.isRefetchError || seasonQuery.isRefetchError ? <DegradedModeBadge /> : null}
       <MediaDetailsHero
         media={series}

@@ -49,6 +49,8 @@ import {
   useTrackedSeries,
 } from "@/features/progress/use-progress";
 import { useSeriesDetails, useSeriesSeasons } from "@/features/media/use-media";
+import { cn } from "@/shared/lib/cn";
+import { FADE_IN_CLASSNAME } from "@/shared/motion/tokens";
 
 const SERIES_INFO_ID = "series-info";
 const SERIES_CAST_ID = "series-cast";
@@ -168,7 +170,7 @@ export function SeriesDetailPage() {
   const nextEpisode = getNextEpisode(seasons, progressQuery.data ?? []);
 
   return (
-    <div ref={contentRef} className="space-y-8">
+    <div ref={contentRef} className={cn("space-y-8", FADE_IN_CLASSNAME)}>
       {seriesQuery.isRefetchError ? <DegradedModeBadge /> : null}
       <SectionNav items={navItems} ariaLabel={t("series.navSectionsLabel")} />
       <MediaDetailsHero

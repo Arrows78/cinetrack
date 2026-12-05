@@ -36,5 +36,13 @@ export const CASCADE_STEP_MS = 30;
 export const CASCADE_MAX_MS = 600;
 export const cascadeDelayMs = (index: number): number => Math.min(Math.max(index, 0) * CASCADE_STEP_MS, CASCADE_MAX_MS);
 
+/**
+ * Fades a block in (opacity only, so nothing shifts) — put on the root of the
+ * content that replaces a loading skeleton, so it eases in instead of
+ * snapping. Uses the shared `overlay-in` keyframe; flattened by the
+ * reduced-motion rule like every CSS animation.
+ */
+export const FADE_IN_CLASSNAME = "[animation:overlay-in_var(--duration-base)_ease-out_both]";
+
 /** A transition that lands instantly — what every animation uses when motion is off. */
 export const INSTANT: Transition = { duration: 0 };

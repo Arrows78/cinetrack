@@ -34,6 +34,8 @@ import { tmdbStatusLabel } from "@/shared/utils/tmdb-status";
 import { useImageCache } from "@/features/media/use-image-cache";
 import { useMovieSeen } from "@/features/progress/use-progress";
 import { useMovieDetails } from "@/features/media/use-media";
+import { cn } from "@/shared/lib/cn";
+import { FADE_IN_CLASSNAME } from "@/shared/motion/tokens";
 
 export function MovieDetailPage() {
   const { t } = useTranslation();
@@ -66,7 +68,7 @@ export function MovieDetailPage() {
   const movie = movieQuery.data;
 
   return (
-    <div className="space-y-8">
+    <div className={cn("space-y-8", FADE_IN_CLASSNAME)}>
       {movieQuery.isRefetchError ? <DegradedModeBadge /> : null}
       <MediaDetailsHero
         media={movie}

@@ -21,6 +21,8 @@ import { logger } from "@/shared/lib/logger";
 import { airedEpisodes, episodeProgressHasUserData, useEpisodeProgress } from "@/features/progress/use-progress";
 import { useEpisodeSeenBacklogPrompt } from "@/features/progress/use-episode-seen-backlog-prompt";
 import { useSeasonDetails, useSeriesDetails } from "@/features/media/use-media";
+import { cn } from "@/shared/lib/cn";
+import { FADE_IN_CLASSNAME } from "@/shared/motion/tokens";
 
 export function SeasonPage() {
   const { t } = useTranslation();
@@ -105,7 +107,7 @@ export function SeasonPage() {
     seasonIndex >= 0 && seasonIndex < sortedSeasonNumbers.length - 1 ? sortedSeasonNumbers[seasonIndex + 1] : null;
 
   return (
-    <div className="space-y-8">
+    <div className={cn("space-y-8", FADE_IN_CLASSNAME)}>
       {seriesQuery.isRefetchError || seasonQuery.isRefetchError ? <DegradedModeBadge /> : null}
       <Breadcrumbs
         items={[

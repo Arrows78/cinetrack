@@ -47,6 +47,8 @@ import { logger } from "@/shared/lib/logger";
 import { displayMessage } from "@/shared/lib/user-facing-error";
 import { formatDate, formatMonthLabel, formatWatchDurationBreakdown } from "@/shared/utils/format";
 import { staggerDelayMs } from "@/shared/utils/animation";
+import { cn } from "@/shared/lib/cn";
+import { FADE_IN_CLASSNAME } from "@/shared/motion/tokens";
 
 function DeltaBadge({
   delta,
@@ -245,7 +247,7 @@ export function StatsPage() {
   const canGoToNextYear = selectedYear < currentYear;
 
   return (
-    <div className="space-y-8">
+    <div className={cn("space-y-8", FADE_IN_CLASSNAME)}>
       <SectionHeader title={t("stats.title")} subtitle={t("stats.description")} icon={BarChart3} isPageTitle />
       <section
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 animate-in"
