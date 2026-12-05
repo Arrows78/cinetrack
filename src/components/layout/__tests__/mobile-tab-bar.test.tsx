@@ -93,6 +93,22 @@ describe("MobileTabBar", () => {
     expect(screen.getByRole("link", { name: i18n.t("nav.home") })).not.toHaveAttribute("data-tour");
   });
 
+  it("draws one active frame in the current tab, and in More when the page is not a primary one", () => {
+    routerState.pathname = "/search";
+    const { unmount } = renderTabBar();
+    expect(document.querySelectorAll("a > span.bg-primary\\/10")).toHaveLength(1);
+    expect(
+      screen.getByRole("link", { name: i18n.t("nav.search") }).querySelector("span.bg-primary\\/10")
+    ).not.toBeNull();
+    unmount();
+
+    routerState.pathname = "/settings";
+    renderTabBar();
+    expect(
+      screen.getByRole("button", { name: i18n.t("common.more") }).querySelector("span.bg-primary\\/10")
+    ).not.toBeNull();
+  });
+
   it("opens the full navigation in a sheet from the More tab", () => {
     routerState.pathname = "/";
     renderTabBar();

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { axe } from "jest-axe";
 import i18n from "@/i18n";
 import { GuidedTour } from "../guided-tour";
@@ -154,7 +154,7 @@ describe("GuidedTour", () => {
     expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
-  it("points at the element that replaced a target after the sidebar remounted", () => {
+  it("points at the element that replaced a target after the sidebar remounted", async () => {
     const container = renderTargets(TOUR_TARGETS);
     render(<GuidedTour onFinish={vi.fn()} />);
 
@@ -184,8 +184,8 @@ describe("GuidedTour", () => {
     fireEvent.click(screen.getByRole("button", { name: i18n.t("onboarding.tour.next") }));
 
     const dialog = screen.getByRole("dialog", { name: i18n.t("onboarding.tour.watchTonight.title") });
-    // Tooltip sits GAP (12px) under the target: 400 + 40 + 12.
-    expect(dialog.style.top).toBe("452px");
+    // Tooltip sits GAP (12px) under the target: 400 + 40 + 12 — once it has travelled there.
+    await waitFor(() => expect(dialog.style.top).toBe("452px"), { timeout: 3000 });
   });
 
   it("moves keyboard focus into the tour card and keeps it there on every step", () => {
@@ -218,5 +218,28 @@ describe("GuidedTour", () => {
 
     // The card only: the stand-in targets above are empty buttons.
     expect(await axe(screen.getByRole("dialog"))).toHaveNoViolations();
+  });
+
+  it("moves the highlight ring to the next target instead of jumping, and lands exactly on it", async () => {
+    renderTargets(TOUR_TARGETS);
+    const { container } = render(<GuidedTour onFinish={vi.fn()} />);
+    const ring = () => container.querySelector<HTMLElement>(".ring-primary")!;
+    // First step: ring sits on the target at once (100 - 6 padding), not animated in from nowhere.
+    expect(ring().style.top).toBe("94px");
+
+    vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue({
+      top: 300,
+      left: 100,
+      bottom: 340,
+      right: 200,
+      width: 100,
+      height: 40,
+      x: 100,
+      y: 300,
+      toJSON: () => "",
+    });
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboarding.tour.next") }));
+
+    await waitFor(() => expect(ring().style.top).toBe("294px"), { timeout: 3000 });
   });
 });

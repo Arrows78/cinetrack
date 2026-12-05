@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/shared/lib/cn";
+import { INSTANT, SPRING } from "@/shared/motion/tokens";
+import { useMotionAllowed } from "@/shared/motion/use-motion-allowed";
 
 interface TourStep {
   // Matches a `data-tour="..."` attribute on the target element (see
@@ -61,6 +64,7 @@ function isVisible(element: HTMLElement): boolean {
  */
 export function GuidedTour({ onFinish, onUnavailable }: { onFinish: () => void; onUnavailable?: () => void }) {
   const { t } = useTranslation();
+  const motionAllowed = useMotionAllowed();
   // Only the steps (not their elements) are fixed at mount: the sidebar can
   // remount while the tour is open, which would leave a held element
   // detached, so the current target is looked up again on every step and
@@ -142,16 +146,21 @@ export function GuidedTour({ onFinish, onUnavailable }: { onFinish: () => void; 
   return (
     <>
       <div className="fixed inset-0 z-command-palette bg-background/70" aria-hidden="true" />
-      <div
-        className="pointer-events-none fixed z-command-palette rounded-2xl ring-2 ring-primary ring-offset-2 ring-offset-background transition-all duration-200"
-        style={{
+      {/* The highlight travels to the next target instead of jumping (and
+          is not animated in from nowhere on the first step). */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed z-command-palette rounded-2xl ring-2 ring-primary ring-offset-2 ring-offset-background"
+        initial={false}
+        animate={{
           top: rect.top - RING_PADDING,
           left: rect.left - RING_PADDING,
           width: rect.width + RING_PADDING * 2,
           height: rect.height + RING_PADDING * 2,
         }}
+        transition={motionAllowed ? SPRING.gentle : INSTANT}
       />
-      <div
+      <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
@@ -159,7 +168,10 @@ export function GuidedTour({ onFinish, onUnavailable }: { onFinish: () => void; 
         className={cn(
           "fixed z-command-palette rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-elevation-lg"
         )}
-        style={{ top: tooltipTop, left: tooltipLeft, width: TOOLTIP_WIDTH }}
+        style={{ width: TOOLTIP_WIDTH }}
+        initial={false}
+        animate={{ top: tooltipTop, left: tooltipLeft }}
+        transition={motionAllowed ? SPRING.gentle : INSTANT}
       >
         <p className="text-caption text-muted-foreground">
           {t("onboarding.tour.stepCounter", { current: index + 1, total: steps.length })}
@@ -187,7 +199,7 @@ export function GuidedTour({ onFinish, onUnavailable }: { onFinish: () => void; 
             </Button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </>
   );
 }

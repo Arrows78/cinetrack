@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearch as useRouteSearch } from "@tanstack/react-router";
 import { Dices, Popcorn } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ActiveFilterChips, type ActiveFilterChip } from "@/components/media/library/active-filter-chips";
 import { AddToLibraryButton } from "@/components/media/tracking/add-to-library-button";
 import { NotInterestedButton } from "@/components/media/discover/not-interested-button";
@@ -31,6 +32,7 @@ import { useMergedGenres } from "@/features/media/use-merged-genres";
 import { useWatchTonightPicks } from "@/features/watch-tonight/use-watch-tonight";
 import type { WatchTonightReason } from "@/features/watch-tonight";
 import { DEBOUNCE_MS } from "@/shared/constants/query";
+import { SPRING, TWEEN_BASE, TWEEN_FAST } from "@/shared/motion/tokens";
 import { formatRuntime } from "@/shared/utils/format";
 import type { Movie, Series } from "@/types/media";
 
@@ -416,7 +418,10 @@ export function WatchTonightPage() {
             &nbsp;
           </span>
           <Button type="button" onClick={() => setSeed((value) => value + 1)}>
-            <Dices className="mr-2 size-4" />
+            {/* Rolls a half turn more on every pick, so the dice visibly "throw". */}
+            <motion.span className="mr-2 inline-flex" animate={{ rotate: seed * 180 }} transition={SPRING.gentle}>
+              <Dices className="size-4" />
+            </motion.span>
             {t("watchTonight.retry")}
           </Button>
         </div>
@@ -460,7 +465,19 @@ export function WatchTonightPage() {
           )
         ) : (
           <div className="space-y-6">
-            {hero ? <WatchTonightHeroPick media={hero} onDismissed={() => setSeed((current) => current + 1)} /> : null}
+            {/* A new pick fades in as the previous one fades out. */}
+            <AnimatePresence initial={false} mode="popLayout">
+              {hero ? (
+                <motion.div
+                  key={`${hero.mediaType}-${hero.id}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0, transition: TWEEN_BASE }}
+                  exit={{ opacity: 0, transition: TWEEN_FAST }}
+                >
+                  <WatchTonightHeroPick media={hero} onDismissed={() => setSeed((current) => current + 1)} />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
             {alternates.length ? (
               <section>
                 <SectionHeader title={t("watchTonight.alternatesTitle")} size="sub" headingLevel={2} />

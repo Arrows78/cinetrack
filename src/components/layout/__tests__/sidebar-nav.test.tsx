@@ -119,6 +119,20 @@ describe("SidebarNav", () => {
     }
   });
 
+  it("draws one active frame, inside the link of the current page, and moves it on navigation", () => {
+    routerState.pathname = "/library";
+    const { rerender } = renderSidebar();
+    const frame = () => document.querySelectorAll("a > span.shadow-glow");
+    expect(frame()).toHaveLength(1);
+    expect(frame()[0]?.closest("a")).toHaveAttribute("aria-current", "page");
+
+    routerState.pathname = "/watch-tonight";
+    rerender(<SidebarNav collapsed={false} onToggleCollapse={vi.fn()} />);
+
+    expect(frame()).toHaveLength(1);
+    expect(frame()[0]?.closest("a")).toHaveAttribute("href", "/watch-tonight");
+  });
+
   it("gives each section nav a unique accessible name", () => {
     renderSidebar();
 

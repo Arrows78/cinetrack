@@ -229,6 +229,18 @@ describe("WatchTonightPage", () => {
     expect(await screen.findByText(label)).toBeInTheDocument();
   });
 
+  it("swaps the hero for the next pick when the dice are thrown again, the old one fading out", async () => {
+    pickMock.mockResolvedValueOnce({ movies: [movie({ id: 1, title: "Dune" })], series: [] });
+    pickMock.mockResolvedValueOnce({ movies: [movie({ id: 3, title: "Arrival" })], series: [] });
+    renderPage();
+    expect(await screen.findByRole("heading", { name: "Dune" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pick again" }));
+
+    expect(await screen.findByRole("heading", { name: "Arrival" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Dune" })).not.toBeInTheDocument());
+  });
+
   it("shows a Not interested action on the hero pick", async () => {
     pickMock.mockResolvedValue({ movies: [movie()], series: [] });
     renderPage();
