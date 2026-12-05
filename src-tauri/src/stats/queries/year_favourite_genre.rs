@@ -20,16 +20,16 @@ use sqlx::SqlitePool;
 
 use crate::error::ApiError;
 
-pub(in crate::stats) async fn get_year_favourite_genre_impl(
-    pool: &SqlitePool,
-    profile_id: &str,
-    range_start: &str,
-    range_end: &str,
-) -> Result<Option<String>, ApiError> {
-    sqlx::query_scalar(concat!(
-        active_events_cte!(),
-        ",
-         watched AS (
+/// `watched` is `MATERIALIZED` on purpose. Left as a plain CTE, SQLite ran it as
+/// a co-routine and re-scanned it inside the loop over the library rows it is
+/// joined to, so the whole window-function pipeline of `active_events_cte!`
+/// ran once per library item: 17 s on a library of 800 titles and 12 000
+/// events, 45 s inside the app, which kept the Stats page loading. Materialised,
+/// it runs once (about 25 ms on the same data).
+const QUERY: &str = concat!(
+    active_events_cte!(),
+    ",
+         watched AS MATERIALIZED (
              SELECT DISTINCT media_id, media_type
              FROM active
              WHERE watched_at >= $2
@@ -53,18 +53,46 @@ pub(in crate::stats) async fn get_year_favourite_genre_impl(
          GROUP BY genre
          ORDER BY COUNT(*) DESC, MIN(position) ASC
          LIMIT 1"
-    ))
-    .bind(profile_id)
-    .bind(range_start)
-    .bind(range_end)
-    .fetch_optional(pool)
-    .await
-    .map_err(ApiError::from)
+);
+
+pub(in crate::stats) async fn get_year_favourite_genre_impl(
+    pool: &SqlitePool,
+    profile_id: &str,
+    range_start: &str,
+    range_end: &str,
+) -> Result<Option<String>, ApiError> {
+    sqlx::query_scalar(QUERY)
+        .bind(profile_id)
+        .bind(range_start)
+        .bind(range_end)
+        .fetch_optional(pool)
+        .await
+        .map_err(ApiError::from)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The plan must materialise `watched`; see `QUERY`. A timing assertion
+    /// would be flaky, the plan is not.
+    #[tokio::test]
+    async fn the_watched_set_is_materialised_not_rescanned_per_library_row() {
+        let pool = migrated_pool().await;
+        let rows: Vec<(i64, i64, i64, String)> =
+            sqlx::query_as(sqlx::AssertSqlSafe(format!("EXPLAIN QUERY PLAN {QUERY}")))
+                .bind("default")
+                .bind(START)
+                .bind(END)
+                .fetch_all(&pool)
+                .await
+                .unwrap();
+        let plan: Vec<&str> = rows.iter().map(|row| row.3.as_str()).collect();
+        assert!(
+            plan.iter().any(|step| step.contains("MATERIALIZE watched")),
+            "the watched set must be materialised, plan: {plan:?}"
+        );
+    }
 
     async fn migrated_pool() -> SqlitePool {
         crate::test_support::migrated_pool_with_connections(2).await
