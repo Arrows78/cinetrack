@@ -12,7 +12,7 @@ real call site needed exactly that pixel value and no other role matched —
 add a role rather than reach for a raw size when a new one comes up, the
 same way these two were added.
 
-The living visual catalog is available at `/design-system` in development builds. This document covers the durable architecture and governance that should remain readable outside the application.
+The living visual catalog is available at `/design-system`. It is a contributor tool: no screen of the app links to it, so a user never meets it. This document covers the durable architecture and governance that should remain readable outside the application.
 
 ## Goals
 
