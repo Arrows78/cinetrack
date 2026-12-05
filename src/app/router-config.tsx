@@ -138,6 +138,9 @@ const watchTonightRoute = createRoute({
     // 120 on the next reload.
     runtime: z.coerce.number().int().nonnegative().optional(),
     originCountry: z.string().optional(),
+    // "Surprise me from my library": picks never leave the library. Only ever
+    // written as `true` — off is simply absent.
+    libraryOnly: z.boolean().optional(),
     // `seed` (the reroll driver) is deliberately NOT here — a reroll is
     // ephemeral session state, not a filter worth sharing or saving.
   }),

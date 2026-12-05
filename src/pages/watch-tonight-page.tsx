@@ -16,6 +16,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
+import { SettingToggle } from "@/components/ui/setting-toggle";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MediaGrid } from "@/components/media/primitives/media-grid";
 import { EmptyState } from "@/components/states/empty-state";
@@ -70,10 +71,20 @@ function ViewDetailsButton({ media }: { media: Movie | Series }) {
 function WatchTonightReasonBadge({ reason }: { reason: WatchTonightReason | null }) {
   const { t } = useTranslation();
   if (!reason) return null;
-  const label =
-    reason.kind === "genre"
-      ? t("watchTonight.reasonGenre", { genre: t(reason.genreLabelKey) })
-      : t("watchTonight.reasonHighlyRated");
+  const label = (() => {
+    switch (reason.kind) {
+      case "genre":
+        return t("watchTonight.reasonGenre", { genre: t(reason.genreLabelKey) });
+      case "becauseYouLiked":
+        return t("watchTonight.reasonBecauseYouLiked", { title: reason.title });
+      case "availableOn":
+        return t("watchTonight.reasonAvailableOn", { provider: reason.providerName });
+      case "underTwoHours":
+        return t("watchTonight.reasonUnderTwoHours");
+      case "highlyRated":
+        return t("watchTonight.reasonHighlyRated");
+    }
+  })();
   return (
     <Badge variant="outline" className="w-fit">
       {label}
@@ -126,6 +137,7 @@ export function WatchTonightPage() {
   // string) while letting several platforms be selected at once.
   const selectedProviderKeys = routeSearch.provider ? routeSearch.provider.split(",").filter(Boolean) : [];
   const originCountry = routeSearch.originCountry ?? "";
+  const libraryOnly = routeSearch.libraryOnly === true;
   // runtime=0 in the URL is the explicit "no cap" the duration chip's
   // remove action writes; an absent param is the untouched 120 default.
   // Compared numerically rather than against the literal 0 so a raw "0"
@@ -154,6 +166,8 @@ export function WatchTonightPage() {
     );
   const setOriginCountry = (value: string) =>
     void navigate({ search: (prev) => ({ ...prev, originCountry: value || undefined }), replace: true });
+  const setLibraryOnly = (value: boolean) =>
+    void navigate({ search: (prev) => ({ ...prev, libraryOnly: value || undefined }), replace: true });
 
   // Runtime is a free-text number input, not an atomic select change, so it
   // needs the same "buffer locally, debounce to the URL, don't let our own
@@ -209,6 +223,7 @@ export function WatchTonightPage() {
       maxRuntime: Number(debouncedRuntime) > 0 ? Number(debouncedRuntime) : undefined,
       hideWatched,
       originCountry: originCountry || undefined,
+      libraryOnly: libraryOnly || undefined,
     },
     seed,
     { enabled: !noServicesConfigured }
@@ -277,6 +292,9 @@ export function WatchTonightPage() {
           onRemove: () => setOriginCountry(""),
         }
       : null,
+    libraryOnly
+      ? { key: "libraryOnly", label: t("filters.chips.libraryOnly"), onRemove: () => setLibraryOnly(false) }
+      : null,
   ].filter((chip): chip is ActiveFilterChip => chip !== null);
   const clearAllFilters = () => {
     setGenreId("");
@@ -285,6 +303,7 @@ export function WatchTonightPage() {
     // with what removing the duration chip on its own does.
     setRuntime("");
     setOriginCountry("");
+    setLibraryOnly(false);
   };
 
   return (
@@ -403,7 +422,14 @@ export function WatchTonightPage() {
         </div>
       </div>
       <ActiveFilterChips chips={chips} onClearAll={clearAllFilters} />
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {/* Strict mode: without it a search with no planned match quietly
+            turns into catalogue suggestions; with it, it never does. */}
+        <SettingToggle
+          label={t("watchTonight.libraryOnly")}
+          pressed={libraryOnly}
+          onPressedChange={() => setLibraryOnly(!libraryOnly)}
+        />
         <HideWatchedToggle />
       </div>
       {noServicesConfigured ? (
@@ -422,7 +448,16 @@ export function WatchTonightPage() {
       ) : null}
       {!noServicesConfigured && !query.isPending && (!query.isError || query.isRefetchError) ? (
         isEmpty ? (
-          <EmptyState icon={Popcorn} title={t("watchTonight.emptyTitle")} description={t("watchTonight.emptyDesc")} />
+          libraryOnly ? (
+            <EmptyState
+              icon={Popcorn}
+              title={t("watchTonight.libraryOnlyEmptyTitle")}
+              description={t("watchTonight.libraryOnlyEmptyDesc")}
+              action={<Button onClick={() => setLibraryOnly(false)}>{t("watchTonight.libraryOnlyEmptyCta")}</Button>}
+            />
+          ) : (
+            <EmptyState icon={Popcorn} title={t("watchTonight.emptyTitle")} description={t("watchTonight.emptyDesc")} />
+          )
         ) : (
           <div className="space-y-6">
             {hero ? <WatchTonightHeroPick media={hero} onDismissed={() => setSeed((current) => current + 1)} /> : null}

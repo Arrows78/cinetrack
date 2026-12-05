@@ -54,9 +54,10 @@ vi.mock("@tanstack/react-router", () => ({
       return () => window.clearInterval(interval);
     }, []);
     const params = new URLSearchParams(getRouterSearch());
-    const result: Record<string, string> = {};
+    const result: Record<string, string | boolean> = {};
     params.forEach((value, key) => {
-      result[key] = value;
+      // The route's schema reads libraryOnly as a boolean.
+      result[key] = key === "libraryOnly" ? value === "true" : value;
     });
     return result;
   },
@@ -214,6 +215,20 @@ describe("WatchTonightPage", () => {
     expect(grid).not.toHaveTextContent("Dune");
   });
 
+  it.each([
+    [{ kind: "becauseYouLiked", title: "Arrival" }, "Because you liked Arrival"],
+    [{ kind: "underTwoHours" }, "Under 2 hours"],
+    [{ kind: "availableOn", providerName: "Netflix" }, "Available on Netflix"],
+    [{ kind: "highlyRated" }, "Highly rated on TMDB"],
+    [{ kind: "genre", genreLabelKey: "genres.drama" }, "Because you often watch Drama"],
+  ])("explains the hero pick with its %j reason", async (reason, label) => {
+    pickMock.mockResolvedValue({ movies: [{ ...movie(), watchTonightReason: reason }], series: [] });
+
+    renderPage();
+
+    expect(await screen.findByText(label)).toBeInTheDocument();
+  });
+
   it("shows a Not interested action on the hero pick", async () => {
     pickMock.mockResolvedValue({ movies: [movie()], series: [] });
     renderPage();
@@ -253,27 +268,33 @@ describe("WatchTonightPage", () => {
     renderPage();
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
-    expect(pickMock).toHaveBeenLastCalledWith({
-      genreMovie: undefined,
-      genreSeries: undefined,
-      provider: undefined,
-      maxRuntime: 120,
-      hideWatched: false,
-      originCountry: undefined,
-    });
+    expect(pickMock).toHaveBeenLastCalledWith(
+      {
+        genreMovie: undefined,
+        genreSeries: undefined,
+        provider: undefined,
+        maxRuntime: 120,
+        hideWatched: false,
+        originCountry: undefined,
+      },
+      expect.anything()
+    );
 
     const genreSelect = screen.getByLabelText("Genre");
     fireEvent.change(genreSelect, { target: { value: "28" } }); // Action
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
-    expect(pickMock).toHaveBeenLastCalledWith({
-      genreMovie: 28,
-      genreSeries: 10759,
-      provider: undefined,
-      maxRuntime: 120,
-      hideWatched: false,
-      originCountry: undefined,
-    });
+    expect(pickMock).toHaveBeenLastCalledWith(
+      {
+        genreMovie: 28,
+        genreSeries: 10759,
+        provider: undefined,
+        maxRuntime: 120,
+        hideWatched: false,
+        originCountry: undefined,
+      },
+      expect.anything()
+    );
   });
 
   it("re-fetches with the selected provider id when the platform filter changes", async () => {
@@ -285,14 +306,17 @@ describe("WatchTonightPage", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Netflix" }));
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
-    expect(pickMock).toHaveBeenLastCalledWith({
-      genreMovie: undefined,
-      genreSeries: undefined,
-      provider: 8,
-      maxRuntime: 120,
-      hideWatched: false,
-      originCountry: undefined,
-    });
+    expect(pickMock).toHaveBeenLastCalledWith(
+      {
+        genreMovie: undefined,
+        genreSeries: undefined,
+        provider: 8,
+        maxRuntime: 120,
+        hideWatched: false,
+        originCountry: undefined,
+      },
+      expect.anything()
+    );
   });
 
   it("shows several selected platforms as a count, and fetches every one of them", async () => {
@@ -307,7 +331,7 @@ describe("WatchTonightPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(3));
-    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ provider: [8, 119] }));
+    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ provider: [8, 119] }), expect.anything());
     expect(screen.getByRole("button", { name: "Platform" })).toHaveTextContent("2 platforms");
   });
 
@@ -320,14 +344,17 @@ describe("WatchTonightPage", () => {
     fireEvent.change(originSelect, { target: { value: "KR" } });
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
-    expect(pickMock).toHaveBeenLastCalledWith({
-      genreMovie: undefined,
-      genreSeries: undefined,
-      provider: undefined,
-      maxRuntime: 120,
-      hideWatched: false,
-      originCountry: "KR",
-    });
+    expect(pickMock).toHaveBeenLastCalledWith(
+      {
+        genreMovie: undefined,
+        genreSeries: undefined,
+        provider: undefined,
+        maxRuntime: 120,
+        hideWatched: false,
+        originCountry: "KR",
+      },
+      expect.anything()
+    );
   });
 
   it("does not offer the 'My services' option when the user has no preferred providers", async () => {
@@ -357,14 +384,17 @@ describe("WatchTonightPage", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "My services" }));
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
-    expect(pickMock).toHaveBeenLastCalledWith({
-      genreMovie: undefined,
-      genreSeries: undefined,
-      provider: [8, 337],
-      maxRuntime: 120,
-      hideWatched: false,
-      originCountry: undefined,
-    });
+    expect(pickMock).toHaveBeenLastCalledWith(
+      {
+        genreMovie: undefined,
+        genreSeries: undefined,
+        provider: [8, 337],
+        maxRuntime: 120,
+        hideWatched: false,
+        originCountry: undefined,
+      },
+      expect.anything()
+    );
   });
 
   it("re-fetches with the new numeric maxRuntime when the duration filter changes", async () => {
@@ -376,14 +406,17 @@ describe("WatchTonightPage", () => {
     fireEvent.change(runtimeInput, { target: { value: "45" } });
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
-    expect(pickMock).toHaveBeenLastCalledWith({
-      genreMovie: undefined,
-      genreSeries: undefined,
-      provider: undefined,
-      maxRuntime: 45,
-      hideWatched: false,
-      originCountry: undefined,
-    });
+    expect(pickMock).toHaveBeenLastCalledWith(
+      {
+        genreMovie: undefined,
+        genreSeries: undefined,
+        provider: undefined,
+        maxRuntime: 45,
+        hideWatched: false,
+        originCountry: undefined,
+      },
+      expect.anything()
+    );
   });
 
   it("does not refetch for every keystroke in the duration field, only for the debounced value", async () => {
@@ -394,7 +427,9 @@ describe("WatchTonightPage", () => {
     fireEvent.change(runtimeInput, { target: { value: "4" } });
     fireEvent.change(runtimeInput, { target: { value: "45" } });
 
-    await waitFor(() => expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: 45 })));
+    await waitFor(() =>
+      expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: 45 }), expect.anything())
+    );
     expect(pickMock).not.toHaveBeenCalledWith(expect.objectContaining({ maxRuntime: 4 }));
   });
 
@@ -405,7 +440,7 @@ describe("WatchTonightPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "< 30 min" }));
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
-    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: 30 }));
+    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: 30 }), expect.anything());
     expect(screen.getByLabelText("Max duration")).toHaveValue(30);
   });
 
@@ -414,15 +449,67 @@ describe("WatchTonightPage", () => {
     renderPage();
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
-    expect(pickMock).toHaveBeenLastCalledWith({
-      genreMovie: undefined,
-      genreSeries: undefined,
-      provider: undefined,
-      maxRuntime: 120,
-      hideWatched: true,
-      originCountry: undefined,
-    });
+    expect(pickMock).toHaveBeenLastCalledWith(
+      {
+        genreMovie: undefined,
+        genreSeries: undefined,
+        provider: undefined,
+        maxRuntime: 120,
+        hideWatched: true,
+        originCountry: undefined,
+      },
+      expect.anything()
+    );
     expect(screen.getByRole("button", { name: "Hide watched" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps picks inside the library only once 'Surprise me from my library' is turned on", async () => {
+    renderPage();
+    await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
+    expect(pickMock).toHaveBeenLastCalledWith(expect.not.objectContaining({ libraryOnly: true }), expect.anything());
+    const toggle = screen.getByRole("button", { name: "Surprise me from my library" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(toggle);
+
+    await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
+    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ libraryOnly: true }), expect.anything());
+    expect(getRouterSearch()).toContain("libraryOnly=true");
+    expect(screen.getByRole("button", { name: "Surprise me from my library" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("My library only")).toBeInTheDocument();
+  });
+
+  it("restores the library-only mode from the URL, and turning it off removes it from the URL", async () => {
+    renderPage("?libraryOnly=true");
+    await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
+    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ libraryOnly: true }), expect.anything());
+
+    fireEvent.click(screen.getByRole("button", { name: "Surprise me from my library" }));
+
+    await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(2));
+    expect(getRouterSearch()).not.toContain("libraryOnly");
+    expect(pickMock).toHaveBeenLastCalledWith(expect.not.objectContaining({ libraryOnly: true }), expect.anything());
+  });
+
+  it("lets the chip, and clear-all, leave library-only mode", async () => {
+    renderPage("?libraryOnly=true&genreId=28");
+    await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("filters.clearAll") }));
+
+    await waitFor(() => expect(getRouterSearch()).not.toContain("libraryOnly"));
+  });
+
+  it("says nothing in the library matches, with a way out, when library-only mode finds nothing", async () => {
+    renderPage("?libraryOnly=true");
+
+    expect(await screen.findByText("Nothing in your library matches")).toBeInTheDocument();
+    expect(screen.queryByText("No match for these filters")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Include the catalogue" }));
+
+    await waitFor(() => expect(getRouterSearch()).not.toContain("libraryOnly"));
+    expect(await screen.findByText("No match for these filters")).toBeInTheDocument();
   });
 
   it("re-invokes pick when the retry (dices) button is clicked, even with unchanged filters", async () => {
@@ -458,14 +545,17 @@ describe("WatchTonightPage", () => {
     renderPage("?genreId=28&provider=8&originCountry=KR&runtime=45");
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
-    expect(pickMock).toHaveBeenLastCalledWith({
-      genreMovie: 28,
-      genreSeries: 10759,
-      provider: 8,
-      maxRuntime: 45,
-      hideWatched: false,
-      originCountry: "KR",
-    });
+    expect(pickMock).toHaveBeenLastCalledWith(
+      {
+        genreMovie: 28,
+        genreSeries: 10759,
+        provider: 8,
+        maxRuntime: 45,
+        hideWatched: false,
+        originCountry: "KR",
+      },
+      expect.anything()
+    );
     expect(screen.getByLabelText("Max duration")).toHaveValue(45);
     expect(screen.getByRole("button", { name: "Platform" })).toHaveTextContent("Netflix");
   });
@@ -498,7 +588,9 @@ describe("WatchTonightPage", () => {
       // exactly that default (see watchTonightRoute's schema comment).
       expect(search).toContain("runtime=0");
     });
-    await waitFor(() => expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: undefined })));
+    await waitFor(() =>
+      expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: undefined }), expect.anything())
+    );
   });
 
   it("shows the default 120-minute cap as a removable chip, and removing it lifts the cap", async () => {
@@ -506,12 +598,14 @@ describe("WatchTonightPage", () => {
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
     // The default is a real, results-shrinking filter — it has to be visible
     // rather than silently applied.
-    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: 120 }));
+    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: 120 }), expect.anything());
 
     const chipLabel = i18n.t("filters.chips.duration", { value: formatRuntime(120) });
     fireEvent.click(screen.getByRole("button", { name: i18n.t("filters.removeFilter", { filter: chipLabel }) }));
 
-    await waitFor(() => expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: undefined })));
+    await waitFor(() =>
+      expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: undefined }), expect.anything())
+    );
     await waitFor(() => expect(getRouterSearch()).toContain("runtime=0"));
   });
 
@@ -519,6 +613,6 @@ describe("WatchTonightPage", () => {
     renderPage("?runtime=0");
 
     await waitFor(() => expect(pickMock).toHaveBeenCalledTimes(1));
-    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: undefined }));
+    expect(pickMock).toHaveBeenLastCalledWith(expect.objectContaining({ maxRuntime: undefined }), expect.anything());
   });
 });

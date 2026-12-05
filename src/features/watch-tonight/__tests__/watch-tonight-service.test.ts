@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   discoverSeries: vi.fn(),
   loggerWarn: vi.fn(),
   listDismissed: vi.fn(),
+  bestRecommendationSeed: vi.fn(),
+  getRecommendations: vi.fn(),
 }));
 
 vi.mock("@/features/library/library-repository", () => ({
@@ -20,6 +22,7 @@ vi.mock("@/features/library/library-repository", () => ({
     plannedCandidates: mocks.plannedCandidates,
     idsMatchingFilters: mocks.idsMatchingFilters,
     completedCandidates: mocks.completedCandidates,
+    bestRecommendationSeed: mocks.bestRecommendationSeed,
   },
 }));
 
@@ -34,6 +37,7 @@ vi.mock("@/features/media/media-repository", () => ({
     getMovieDetails: mocks.getMovieDetails,
     getSeriesDetails: mocks.getSeriesDetails,
     getWatchAvailability: mocks.getWatchAvailability,
+    getRecommendations: mocks.getRecommendations,
     discoverMovies: mocks.discoverMovies,
     discoverSeries: mocks.discoverSeries,
   },
@@ -134,6 +138,8 @@ describe("watchTonightService", () => {
     vi.clearAllMocks();
     seedLibrary([]);
     mocks.listDismissed.mockResolvedValue([]);
+    mocks.bestRecommendationSeed.mockResolvedValue(null);
+    mocks.getRecommendations.mockResolvedValue({ page: 1, totalPages: 1, totalResults: 0, results: [] });
     mocks.discoverMovies.mockResolvedValue({
       page: 1,
       totalPages: 1,
@@ -456,7 +462,7 @@ describe("watchTonightService", () => {
         { mediaId: 101, mediaType: "movie", status: "planned" },
       ]);
       mocks.getMovieDetails.mockImplementation(
-        (id: number) => Promise.resolve(movie(id, { genreIds: id === 100 ? [18] : [27] })) // 18 = Drama, 27 = Horror
+        (id: number) => Promise.resolve(movie(id, { genreIds: id === 100 ? [18] : [27], runtime: 150 })) // 18 = Drama, 27 = Horror
       );
 
       const result = await watchTonightService.pick({});
@@ -472,7 +478,7 @@ describe("watchTonightService", () => {
         { mediaId: 201, mediaType: "movie", status: "planned" },
       ]);
       mocks.getMovieDetails.mockImplementation((id: number) =>
-        Promise.resolve(movie(id, { rating: id === 200 ? 9 : 5 }))
+        Promise.resolve(movie(id, { rating: id === 200 ? 9 : 5, runtime: 150 }))
       );
 
       const result = await watchTonightService.pick({});
@@ -488,12 +494,287 @@ describe("watchTonightService", () => {
         { mediaId: 300, mediaType: "movie", status: "planned" },
       ]);
       mocks.getMovieDetails.mockImplementation((id: number) =>
-        Promise.resolve(movie(id, { genreIds: [18], rating: 5 }))
+        Promise.resolve(movie(id, { genreIds: [18], rating: 5, runtime: 150 }))
       );
 
       const result = await watchTonightService.pick({});
 
       expect(result.movies[0]?.watchTonightReason).toBeNull();
+    });
+  });
+
+  describe("more reasons", () => {
+    const watchProviders = (flatrate: Array<{ id: number; name: string }>) => ({
+      link: null,
+      flatrate,
+      free: [],
+      rent: [],
+      buy: [],
+    });
+    const recommendations = (items: Array<Movie | Series>) => ({
+      page: 1,
+      totalPages: 1,
+      totalResults: items.length,
+      results: items,
+    });
+    const likedSeed = (overrides: Record<string, unknown> = {}) => ({
+      mediaId: 329865,
+      mediaType: "movie",
+      title: "Arrival",
+      favourite: true,
+      userRating: null,
+      ...overrides,
+    });
+
+    it("explains a pick recommended from a favourite title with 'Because you liked …'", async () => {
+      seedLibrary([
+        { mediaId: 400, mediaType: "movie", status: "planned" },
+        { mediaId: 401, mediaType: "movie", status: "planned" },
+      ]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 150 })));
+      mocks.bestRecommendationSeed.mockResolvedValue(likedSeed());
+      mocks.getRecommendations.mockResolvedValue(recommendations([movie(400)]));
+
+      const result = await watchTonightService.pick({});
+
+      expect(mocks.getRecommendations).toHaveBeenCalledWith("movie", 329865);
+      const reasons = Object.fromEntries(result.movies.map((item) => [item.id, item.watchTonightReason]));
+      expect(reasons[400]).toEqual({ kind: "becauseYouLiked", title: "Arrival" });
+      expect(reasons[401]).toBeNull();
+    });
+
+    it("also counts a title the profile rated 7 or more as liked", async () => {
+      seedLibrary([{ mediaId: 400, mediaType: "movie", status: "planned" }]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 150 })));
+      mocks.bestRecommendationSeed.mockResolvedValue(likedSeed({ favourite: false, userRating: 7 }));
+      mocks.getRecommendations.mockResolvedValue(recommendations([movie(400)]));
+
+      const result = await watchTonightService.pick({});
+
+      expect(result.movies[0]?.watchTonightReason).toEqual({ kind: "becauseYouLiked", title: "Arrival" });
+    });
+
+    it("never claims a liked title when the seed is only a completed or in-progress one", async () => {
+      seedLibrary([{ mediaId: 400, mediaType: "movie", status: "planned" }]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 150 })));
+      mocks.bestRecommendationSeed.mockResolvedValue(likedSeed({ favourite: false, userRating: 6 }));
+
+      const result = await watchTonightService.pick({});
+
+      expect(mocks.getRecommendations).not.toHaveBeenCalled();
+      expect(result.movies[0]?.watchTonightReason).toBeNull();
+    });
+
+    it("keeps a series out of a movie seed's recommendations", async () => {
+      seedLibrary([{ mediaId: 400, mediaType: "series", status: "planned" }]);
+      mocks.getSeriesDetails.mockImplementation((id: number) => Promise.resolve(series(id)));
+      mocks.bestRecommendationSeed.mockResolvedValue(likedSeed());
+      // Same numeric id, different media type: a key collision must not count.
+      mocks.getRecommendations.mockResolvedValue(recommendations([movie(400)]));
+
+      const result = await watchTonightService.pick({});
+
+      expect(result.series[0]?.watchTonightReason).toBeNull();
+    });
+
+    it("still returns the picks, and logs, when the liked-title lookup fails", async () => {
+      seedLibrary([{ mediaId: 400, mediaType: "movie", status: "planned" }]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 150 })));
+      mocks.bestRecommendationSeed.mockResolvedValue(likedSeed());
+      mocks.getRecommendations.mockRejectedValue(new Error("tmdb down"));
+
+      const result = await watchTonightService.pick({});
+
+      expect(result.movies.map((item) => item.id)).toEqual([400]);
+      expect(result.movies[0]?.watchTonightReason).toBeNull();
+      expect(mocks.loggerWarn).toHaveBeenCalled();
+    });
+
+    it("still returns the picks, and logs, when the seed itself cannot be read", async () => {
+      seedLibrary([{ mediaId: 400, mediaType: "movie", status: "planned" }]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 150 })));
+      mocks.bestRecommendationSeed.mockRejectedValue(new Error("ipc down"));
+
+      const result = await watchTonightService.pick({});
+
+      expect(result.movies.map((item) => item.id)).toEqual([400]);
+      expect(mocks.loggerWarn).toHaveBeenCalled();
+    });
+
+    it("names the profile's own service that streams the pick", async () => {
+      seedLibrary([
+        { mediaId: 500, mediaType: "movie", status: "planned" },
+        { mediaId: 501, mediaType: "movie", status: "planned" },
+      ]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 150 })));
+      mocks.getWatchAvailability.mockImplementation((_type: string, id: number) =>
+        Promise.resolve(watchProviders(id === 500 ? [{ id: 8, name: "Netflix" }] : [{ id: 2, name: "Apple TV" }]))
+      );
+
+      const result = await watchTonightService.pick({}, { preferredProviderIds: [337, 8] });
+
+      const reasons = Object.fromEntries(result.movies.map((item) => [item.id, item.watchTonightReason]));
+      expect(reasons[500]).toEqual({ kind: "availableOn", providerName: "Netflix" });
+      expect(reasons[501]).toBeNull();
+    });
+
+    it("skips 'Available on' when the user already filtered by a provider, or has no services", async () => {
+      seedLibrary([{ mediaId: 500, mediaType: "movie", status: "planned" }]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 150 })));
+      mocks.getWatchAvailability.mockResolvedValue(watchProviders([{ id: 8, name: "Netflix" }]));
+
+      const filtered = await watchTonightService.pick({ provider: 8 }, { preferredProviderIds: [8] });
+      expect(filtered.movies[0]?.watchTonightReason).toBeNull();
+
+      mocks.getWatchAvailability.mockClear();
+      const noServices = await watchTonightService.pick({}, { preferredProviderIds: [] });
+      expect(noServices.movies[0]?.watchTonightReason).toBeNull();
+      expect(mocks.getWatchAvailability).not.toHaveBeenCalled();
+    });
+
+    it("does not look up availability for a pick a genre reason already explains", async () => {
+      seedLibrary([
+        { mediaId: 1, mediaType: "movie", status: "completed", genres: ["Drama"] },
+        { mediaId: 2, mediaType: "movie", status: "completed", genres: ["Drama"] },
+        { mediaId: 600, mediaType: "movie", status: "planned" },
+      ]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { genreIds: [18] })));
+      mocks.getWatchAvailability.mockResolvedValue(watchProviders([{ id: 8, name: "Netflix" }]));
+
+      const result = await watchTonightService.pick({}, { preferredProviderIds: [8] });
+
+      expect(result.movies[0]?.watchTonightReason).toEqual({ kind: "genre", genreLabelKey: "genres.drama" });
+      // (The series side has no planned title, so its catalogue picks are looked up — the movie is not.)
+      expect(mocks.getWatchAvailability).not.toHaveBeenCalledWith("movie", 600);
+    });
+
+    it("keeps going, and logs, when one pick's availability cannot be fetched", async () => {
+      seedLibrary([{ mediaId: 500, mediaType: "movie", status: "planned" }]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 150 })));
+      mocks.getWatchAvailability.mockRejectedValue(new Error("tmdb down"));
+
+      const result = await watchTonightService.pick({}, { preferredProviderIds: [8] });
+
+      expect(result.movies.map((item) => item.id)).toEqual([500]);
+      expect(result.movies[0]?.watchTonightReason).toBeNull();
+      expect(mocks.loggerWarn).toHaveBeenCalled();
+    });
+
+    it("says 'Under 2 hours' for a film that fits an evening when nothing else explains it", async () => {
+      seedLibrary([
+        { mediaId: 700, mediaType: "movie", status: "planned" },
+        { mediaId: 701, mediaType: "movie", status: "planned" },
+        { mediaId: 702, mediaType: "movie", status: "planned" },
+      ]);
+      mocks.getMovieDetails.mockImplementation((id: number) =>
+        Promise.resolve(movie(id, { runtime: id === 700 ? 120 : id === 701 ? 121 : null }))
+      );
+
+      const result = await watchTonightService.pick({});
+
+      const reasons = Object.fromEntries(result.movies.map((item) => [item.id, item.watchTonightReason]));
+      expect(reasons[700]).toEqual({ kind: "underTwoHours" });
+      expect(reasons[701]).toBeNull();
+      expect(reasons[702]).toBeNull();
+    });
+
+    it("never says 'Under 2 hours' of a series, nor when the user already capped the duration", async () => {
+      seedLibrary([
+        { mediaId: 800, mediaType: "series", status: "planned" },
+        { mediaId: 801, mediaType: "movie", status: "planned" },
+      ]);
+      mocks.getSeriesDetails.mockImplementation((id: number) => Promise.resolve(series(id, { runtime: 40 })));
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 90 })));
+
+      const uncapped = await watchTonightService.pick({});
+      expect(uncapped.series[0]?.watchTonightReason).toBeNull();
+      expect(uncapped.movies[0]?.watchTonightReason).toEqual({ kind: "underTwoHours" });
+
+      const capped = await watchTonightService.pick({ maxRuntime: 120 });
+      expect(capped.movies[0]?.watchTonightReason).toBeNull();
+    });
+
+    it("ranks the reasons: liked, then genre, then service, then rating, then length", async () => {
+      seedLibrary([
+        { mediaId: 1, mediaType: "movie", status: "completed", genres: ["Drama"] },
+        { mediaId: 2, mediaType: "movie", status: "completed", genres: ["Drama"] },
+        { mediaId: 900, mediaType: "movie", status: "planned" },
+      ]);
+      mocks.getMovieDetails.mockImplementation((id: number) =>
+        Promise.resolve(movie(id, { genreIds: [18], rating: 9, runtime: 90 }))
+      );
+      mocks.getWatchAvailability.mockResolvedValue(watchProviders([{ id: 8, name: "Netflix" }]));
+      mocks.bestRecommendationSeed.mockResolvedValue(likedSeed());
+      mocks.getRecommendations.mockResolvedValue(recommendations([movie(900)]));
+
+      const result = await watchTonightService.pick({}, { preferredProviderIds: [8] });
+
+      expect(result.movies[0]?.watchTonightReason).toEqual({ kind: "becauseYouLiked", title: "Arrival" });
+    });
+
+    it("prefers 'Available on' to a high rating, and a high rating to 'Under 2 hours'", async () => {
+      seedLibrary([{ mediaId: 901, mediaType: "movie", status: "planned" }]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { rating: 9, runtime: 90 })));
+      mocks.getWatchAvailability.mockResolvedValue(watchProviders([{ id: 8, name: "Netflix" }]));
+
+      const onService = await watchTonightService.pick({}, { preferredProviderIds: [8] });
+      expect(onService.movies[0]?.watchTonightReason).toEqual({ kind: "availableOn", providerName: "Netflix" });
+
+      const offService = await watchTonightService.pick({}, { preferredProviderIds: [337] });
+      expect(offService.movies[0]?.watchTonightReason).toEqual({ kind: "highlyRated" });
+    });
+  });
+
+  describe("library only", () => {
+    it("never falls back to the catalogue when no planned title matches", async () => {
+      seedLibrary([]);
+
+      const result = await watchTonightService.pick({ libraryOnly: true });
+
+      expect(result).toEqual({ movies: [], series: [] });
+      expect(mocks.discoverMovies).not.toHaveBeenCalled();
+      expect(mocks.discoverSeries).not.toHaveBeenCalled();
+    });
+
+    it("does not fall back either when the filters rule out every planned title", async () => {
+      seedLibrary([
+        { mediaId: 10, mediaType: "movie", status: "planned" },
+        { mediaId: 20, mediaType: "series", status: "planned" },
+      ]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id, { runtime: 200 })));
+      mocks.getSeriesDetails.mockImplementation((id: number) => Promise.resolve(series(id, { runtime: 80 })));
+
+      const result = await watchTonightService.pick({ libraryOnly: true, maxRuntime: 60 });
+
+      expect(result).toEqual({ movies: [], series: [] });
+      expect(mocks.discoverMovies).not.toHaveBeenCalled();
+      expect(mocks.discoverSeries).not.toHaveBeenCalled();
+    });
+
+    it("does not fall back when the only planned titles are dismissed", async () => {
+      seedLibrary([{ mediaId: 10, mediaType: "movie", status: "planned" }]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id)));
+      mocks.listDismissed.mockResolvedValue([{ mediaId: 10, mediaType: "movie" }]);
+
+      const result = await watchTonightService.pick({ libraryOnly: true });
+
+      expect(result.movies).toEqual([]);
+      expect(mocks.discoverMovies).not.toHaveBeenCalled();
+    });
+
+    it("still returns the matching planned titles", async () => {
+      seedLibrary([
+        { mediaId: 10, mediaType: "movie", status: "planned" },
+        { mediaId: 20, mediaType: "series", status: "planned" },
+      ]);
+      mocks.getMovieDetails.mockImplementation((id: number) => Promise.resolve(movie(id)));
+      mocks.getSeriesDetails.mockImplementation((id: number) => Promise.resolve(series(id)));
+
+      const result = await watchTonightService.pick({ libraryOnly: true });
+
+      expect(result.movies.map((item) => item.id)).toEqual([10]);
+      expect(result.series.map((item) => item.id)).toEqual([20]);
+      expect(mocks.discoverMovies).not.toHaveBeenCalled();
     });
   });
 });

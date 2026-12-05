@@ -4,7 +4,7 @@ import {
   type WatchTonightFilters,
   type WatchTonightPicks,
 } from "@/features/watch-tonight/watch-tonight-service";
-import { useActiveProfileId } from "@/features/preferences/use-preferences";
+import { useActiveProfileId, usePreferences } from "@/features/preferences/use-preferences";
 import { queryKeys } from "@/shared/constants/query-keys";
 
 /**
@@ -18,6 +18,10 @@ import { queryKeys } from "@/shared/constants/query-keys";
  */
 export function useWatchTonightPicks(filters: WatchTonightFilters, seed = 0, options: { enabled?: boolean } = {}) {
   const profileId = useActiveProfileId();
+  // The profile's own services only explain the picks ("Available on …"); they
+  // never change which titles qualify, but a change of them changes the
+  // reasons, so they are part of the key.
+  const preferredProviderIds = usePreferences().data?.preferredProviderIds;
   return useQuery<WatchTonightPicks>({
     queryKey: [
       ...queryKeys.local.watchTonight(profileId),
@@ -27,9 +31,11 @@ export function useWatchTonightPicks(filters: WatchTonightFilters, seed = 0, opt
       filters.maxRuntime,
       filters.hideWatched,
       filters.originCountry,
+      filters.libraryOnly,
+      preferredProviderIds?.join(","),
       seed,
     ],
-    queryFn: () => watchTonightService.pick(filters),
+    queryFn: () => watchTonightService.pick(filters, { preferredProviderIds }),
     enabled: options.enabled ?? true,
   });
 }
