@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.6.0](https://github.com/Arrows78/cinetrack/compare/v0.5.0...v0.6.0) (2026-12-06)
+
+
+### Features
+
+* **availability:** choose which streaming services an alert waits for ([f3d5fd7](https://github.com/Arrows78/cinetrack/commit/f3d5fd79163de5587a9b6e9d424f281963051f35))
+* **backup:** export spreadsheet-friendly CSVs beside the JSON backup ([2bf3bbf](https://github.com/Arrows78/cinetrack/commit/2bf3bbf57b5c32d77fbf6005e095fa9ae3f545d7))
+* **design-system:** ship the catalog route in every build, linked from nowhere ([8907f04](https://github.com/Arrows78/cinetrack/commit/8907f0453bd5c593530f1ea5cf34f6fe9a250ba6))
+* **home:** nudge stalled series from Needs attention with resume, pause and drop ([fb3863e](https://github.com/Arrows78/cinetrack/commit/fb3863ed4f3d3a1dbe39374a9fbd0eaa4df01f19))
+* **motion:** add a shared motion module and animate toasts, overlays, the calendar, loading buttons and the seen toggle ([1990c6a](https://github.com/Arrows78/cinetrack/commit/1990c6a3dda34d274c21a50782ff4ac5f4514a45))
+* **motion:** add mobile haptics, slide the filter bar selection, stop the calendar's first-focus tooltip ([f4be5f4](https://github.com/Arrows78/cinetrack/commit/f4be5f4f92e19b86b71c7e68d6071cc3acdde7c9))
+* **motion:** ease loaded content in after its skeleton ([2ec1f90](https://github.com/Arrows78/cinetrack/commit/2ec1f9013b7d5c29dd320eaa9570a2dd00e2d618))
+* **motion:** pop the library and favourite glyphs, halo a completed progress bar, fold away needs-attention rows ([f7022b3](https://github.com/Arrows78/cinetrack/commit/f7022b3ccc0f039b2d9f49b55aa8a94499f9aa55))
+* **motion:** slide the radio selection, draw the checkbox, and roll stat figures ([a7c3efe](https://github.com/Arrows78/cinetrack/commit/a7c3efe3886bda40507f1bcb1ce6195b20253948))
+* **motion:** slide the sidebar and tab-bar active frame, crossfade Watch Tonight's pick, travel the tour highlight ([f428256](https://github.com/Arrows78/cinetrack/commit/f4282565d49463abad54804b247733ad555678d9))
+* **notifications:** schedule calendar reminders with the OS on mobile ([36ac4f3](https://github.com/Arrows78/cinetrack/commit/36ac4f3e020e5ea2d437f4638e0d76f8422703af))
+* **tracking:** show the watched date and catch-up gap next to an episode's air date ([be61569](https://github.com/Arrows78/cinetrack/commit/be615691c346b3b46c796e17aad8db6b5cfc5fe7))
+* **ui:** replace the native date input with a themed DatePicker ([43fc329](https://github.com/Arrows78/cinetrack/commit/43fc3296725f665a21022abab584e7e6b6d96ba0))
+* **ui:** replace the native select with a themed combobox and finish the micro-interactions ([cbd0d39](https://github.com/Arrows78/cinetrack/commit/cbd0d390ab5d1967baf0a7dfbf3451a7dc4a1b23))
+* **watch-tonight:** explain picks with more reasons and add a library-only mode ([d14b917](https://github.com/Arrows78/cinetrack/commit/d14b91742c733900c210095369dbab1871698815))
+
+
+### Bug fixes
+
+* **design-system:** open the catalog outside the sign-in and profile gates in a browser ([1270e56](https://github.com/Arrows78/cinetrack/commit/1270e5611a5f556f079895fac3521c74caf57768))
+* **onboarding:** make the guided tour work below the desktop breakpoint and say when it can't ([5062e01](https://github.com/Arrows78/cinetrack/commit/5062e01feb7eb7d16ca14a1a0792550f4e1afd58))
+* **stats:** stop the Wrapped favourite-genre query from rescanning the event log per library item ([f392908](https://github.com/Arrows78/cinetrack/commit/f3929085816fe4b916399e8d1fa8f37c239abe45))
+* **ui:** lint the new calendar and keep route constants out of component files ([6a83374](https://github.com/Arrows78/cinetrack/commit/6a83374786ef6bc50c693e14043c2afc5406afdc))
+* **ui:** stop iOS focus-zoom on fields, 44pt touch targets, detect mobile via plugin-os ([1b20aff](https://github.com/Arrows78/cinetrack/commit/1b20aff9c625d7d6dfe67045f871e6d0ae484a64))
+
+
+### Performance
+
+* **auth:** stop holding launch on the cloud profile read when a local profile exists ([86a89f8](https://github.com/Arrows78/cinetrack/commit/86a89f8c51382f99aa9ac50b60aa93c543b8e5ba))
+
 ## [0.5.0](https://github.com/Arrows78/cinetrack/compare/v0.4.1...v0.5.0) (2026-11-28)
 
 
