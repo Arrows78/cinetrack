@@ -167,7 +167,13 @@
       "stream-json": "^3.5.0",
       "handlebars": "^4.7.10",
       "source-map-js": "^1.2.2",
-      "minimatch@10": "^11.0.1"
+      "minimatch@10": "^11.0.1",
+      "minimatch@11": "^11.0.10",
+      "cross-spawn": "^7.1.2",
+      "semver@6": "^6.3.2",
+      "semver@7": "^7.8.6",
+      "terser": "^5.51.3",
+      "ws": "^8.23.0"
     }
   }
 }
