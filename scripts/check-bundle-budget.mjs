@@ -15,7 +15,9 @@ const MAX_JS_BYTES = 450 * 1024;
 // the per-chunk budget below rather than raising that budget for every
 // chunk. Re-check this exemption if clerk-js ever gets a slimmer entry
 // point, or an even-larger one appears (this only exempts the exact chunk,
-// not the whole vendor prefix).
+// not the whole vendor prefix). The same exemption applies to the total-size
+// budget: an on-demand chunk outside the initial-load path shouldn't eat the
+// headroom meant for what actually ships in every page load.
 const EXEMPT_LARGE_CHUNKS = [/^dist\/assets\/clerk\.[\w-]+\.js$/];
 
 async function filesIn(directory) {
@@ -31,10 +33,11 @@ async function filesIn(directory) {
 
 const files = await filesIn(DIST);
 const sizes = await Promise.all(files.map(async (file) => [file, (await stat(file)).size]));
-const total = sizes.reduce((sum, [, size]) => sum + size, 0);
+const isExempt = (file) => EXEMPT_LARGE_CHUNKS.some((pattern) => pattern.test(file));
+const total = sizes.filter(([file]) => !isExempt(file)).reduce((sum, [, size]) => sum + size, 0);
 const largestJs = sizes
   .filter(([file]) => file.endsWith(".js"))
-  .filter(([file]) => !EXEMPT_LARGE_CHUNKS.some((pattern) => pattern.test(file)))
+  .filter(([file]) => !isExempt(file))
   .sort(([, a], [, b]) => b - a)[0];
 
 if (total > MAX_TOTAL_BYTES || (largestJs && largestJs[1] > MAX_JS_BYTES)) {
