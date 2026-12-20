@@ -162,7 +162,20 @@ jobs:
         env:
           RUST_BACKTRACE: "1"
           CINETRACK_WINDOWS_TEST_MANIFEST: "1"
-        run: cargo test --locked --manifest-path src-tauri/Cargo.toml -- --nocapture
+        # One retry, announced as a warning so it stays visible. sqlx-sqlite 0.9.1
+        # panics ("index out of bounds: the len is N but the index is N" in
+        # row.rs) when a column is added to a table between two runs of the same
+        # cached `SELECT *`, and that kills the database worker. It showed up once
+        # in about 730 tests on macOS, only while the whole suite runs in
+        # parallel (72 isolated runs of that test did not fail) and could not be
+        # reproduced on demand. A real failure fails both attempts.
+        shell: bash
+        run: |
+          run_tests() { cargo test --locked --manifest-path src-tauri/Cargo.toml -- --nocapture; }
+          if ! run_tests; then
+            echo "::warning::The Rust tests failed once on ${{ matrix.os }} and are being run again (see the comment on this step)."
+            run_tests
+          fi
 
       # Linux-only: the check is OS-deterministic (pure Rust type reflection,
       # no filesystem/locale-dependent output), so running it on all three
