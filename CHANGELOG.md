@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/Arrows78/cinetrack/compare/v0.6.1...v0.6.2) (2026-12-20)
+
+
+### Performance
+
+* **build:** ship fonts as woff2 only ([b85bae3](https://github.com/Arrows78/cinetrack/commit/b85bae33abc726e64059c6ef1e4ca31ebd4339d7))
+
 ## [0.6.1](https://github.com/Arrows78/cinetrack/compare/v0.6.0...v0.6.1) (2026-12-20)
 
 
