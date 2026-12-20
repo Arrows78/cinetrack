@@ -94,7 +94,7 @@ jobs:
 
       - name: Open or update the release PR, create the release when it is merged
         id: release
-        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
           token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
@@ -307,7 +307,7 @@ jobs:
       - name: Install Rust
         # Reads channel/components from rust-toolchain.toml (see ci.yml's
         # equivalent step for why this action, not dtolnay/rust-toolchain).
-        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
           cache: false
           rustflags: ""
@@ -361,7 +361,7 @@ jobs:
           echo "Signing secrets that exist were exported; the others stay unset (unsigned build)."
 
       - name: Build and package the app
-        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

@@ -133,7 +133,7 @@ jobs:
         # with the exact same Rust version. `dtolnay/rust-toolchain@stable`
         # doesn't support that file at all (deliberately, per its own
         # README), which is why this uses a different action.
-        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
           # This action's own build-in caching would stack with (and
           # duplicate) the explicit swatinem/rust-cache step below.
@@ -208,7 +208,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Rust
-        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
           cache: false
           rustflags: ""
@@ -253,7 +253,7 @@ jobs:
             patchelf
 
       - name: Install Rust
-        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
           cache: false
           rustflags: ""
