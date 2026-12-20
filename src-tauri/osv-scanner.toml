@@ -247,3 +247,8 @@ reason = "chrono unmaintained notice (no exploit, no fixed version); replacing i
 id = "RUSTSEC-2026-0555"
 ignoreUntil = 2027-01-24
 reason = "chrono-tz unmaintained notice (no exploit, no fixed version); replacing it means rewriting the time-zone bucketing"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0620"
+ignoreUntil = 2027-01-24
+reason = "curve25519-dalek 4.1.3 AVX-512 backend bug; only reachable with a nightly-only cfg or avx512 target-cpu, neither used by this build, and pinned by iota-crypto via tauri-plugin-stronghold (fix needs dalek 5.1)"
