@@ -93,3 +93,42 @@ jobs:
               exit 1
             fi
           done
+
+  # Nobody watches the daily run, so a red scan used to go unnoticed for days. On
+  # a scheduled run or a push to main, this keeps one tracking issue: opened on
+  # the first failure, commented on each further one, closed once the audit is
+  # green again. Pull requests are left out: they already show the check.
+  report:
+    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
+    needs: [security-ok]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+
+    steps:
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.security-ok.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label="security-audit"
+          gh label create "$label" --color B60205 --description "Dependency advisories need attention" 2>/dev/null || true
+          number=$(gh issue list --state open --label "$label" --json number --jq '.[0].number // empty')
+          if [ "$RESULT" = "success" ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "The security audit is green again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "Still failing: $RUN_URL"
+          else
+            gh issue create --label "$label" \
+              --title "Security audit is failing on main" \
+              --body "A dependency scan (cargo-audit or osv-scan) failed: $RUN_URL
+
+          Open the run to see which advisory it is. Fix it by updating the dependency, or accept it in \`src-tauri/osv-scanner.toml\` with a reason and an expiry date. This issue closes itself once the audit passes."
+          fi

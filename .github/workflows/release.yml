@@ -480,3 +480,48 @@ jobs:
             -f make_latest="$latest" \
             -f target_commitish="$SHA"
           echo "Published $TAG"
+
+  # A release that stops before `publish` stays a draft and nothing says so. This
+  # keeps one tracking issue: opened when a stage fails (typically the gate on a
+  # flaky check), commented on each further failure, closed when a release goes
+  # all the way through. A run that has nothing to release touches nothing.
+  report:
+    if: ${{ !cancelled() }}
+    needs: [plan, gate, build, checksums, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+
+    steps:
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+          PUBLISHED: ${{ needs.publish.result }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label="release-failed"
+          gh label create "$label" --color B60205 --description "A release stopped before it was published" 2>/dev/null || true
+          number=$(gh issue list --state open --label "$label" --json number --jq '.[0].number // empty')
+          if [ "$PUBLISHED" = "success" ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "$TAG is published: $RUN_URL"
+            fi
+            exit 0
+          fi
+          case " $RESULTS " in
+            *" failure "*) ;;
+            *) exit 0 ;;
+          esac
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "The release pipeline failed again ($TAG): $RUN_URL"
+          else
+            gh issue create --label "$label" \
+              --title "A release stopped before it was published" \
+              --body "The release pipeline failed for \`${TAG:-an unknown tag}\`: $RUN_URL
+
+          The GitHub release stays a draft and no tag is created until a run goes through. If a check was flaky, re-run the failed jobs of the CI run, then the failed jobs of this one. This issue closes itself when a release is published."
+          fi
