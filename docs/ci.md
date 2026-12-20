@@ -19,7 +19,11 @@ exact chunk rather than raising the limits for everything — see
 only: `dropWoffFallbacks` in `vite.config.ts` removes the woff fallbacks that
 Fontsource adds to every face, since every webview Tauri runs on reads woff2.
 
-The Rust matrix runs on Linux, Windows, and macOS. Build-script and linker
+The Rust matrix runs on Linux, Windows, and macOS. The test step runs the suite a
+second time, with a warning annotation, if the first run fails: sqlx-sqlite 0.9.1
+can panic on a cached `SELECT *` after a column was added to the table, a failure
+seen once on macOS that could not be reproduced on demand (see the comment on that
+step). A real failure fails both runs. Build-script and linker
 warnings are not denied (`.cargo/config.toml` overrides `build.warnings` and
 passes `/IGNORE` for libsodium-sys's harmless LNK4098/LNK4099 on Windows); only
 the explicit `cargo clippy -- -D warnings` step is the warnings-as-errors gate
@@ -63,7 +67,12 @@ Dependabot waits three days before proposing a new version (`cooldown`), and
 
 `dependabot-auto-merge.yml` turns on auto-merge (rebase) for the Dependabot pull
 requests that carry only patch or minor updates of packages already past 1.0;
-GitHub then merges each one once `ci-ok` and `visual-regression` pass. A major
+GitHub then merges each one once `ci-ok` and `visual-regression` pass. It runs
+after the CI workflow (`workflow_run`), not on `pull_request_target`: GitHub has
+ended every `pull_request_target` run of this repository in `startup_failure`
+since 5 December, even a one-line workflow, while `workflow_run` works. It reads
+the updates from the pull request body, so a group whose body lists fewer updates
+than it announces (the big npm groups) stays for a human. A major
 update, or any 0.x update that is not a patch (a minor bump before 1.0 may
 break the API), stays for a human. It uses the release GitHub App's token when
 `RELEASE_APP_CLIENT_ID` is set, so the merge triggers the workflows on `main`
