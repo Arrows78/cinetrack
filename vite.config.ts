@@ -1,10 +1,23 @@
 import path from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
 
+// Fontsource lists every face twice, as woff2 then as a woff fallback. The webviews Tauri runs
+// on (WKWebView, WebView2, WebKitGTK) all read woff2, so the woff copies are dead weight in the
+// bundle (about 490 kB): they are dropped from the @font-face rules before Vite resolves the
+// urls, which keeps the files from being emitted at all.
+const dropWoffFallbacks = (): Plugin => ({
+  name: "drop-woff-fallbacks",
+  enforce: "pre",
+  transform(code, id) {
+    if (!/[\\/]@fontsource[^?]*\.css$/.test(id.split("?")[0] ?? id)) return null;
+    return code.replace(/,\s*url\([^)]*\.woff\)\s*format\((["'])woff\1\)/g, "");
+  },
+});
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), dropWoffFallbacks()],
   // A dependency (Clerk) reads `import.meta.env[name]` dynamically, which makes Vite inline the
   // whole env object — every VITE_ variable of `.env`, the TMDB token included — wherever it is
   // used. A production bundle must never carry that token (a release gets it from the Stronghold
