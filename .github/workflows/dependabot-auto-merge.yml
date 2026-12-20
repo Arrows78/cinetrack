@@ -7,13 +7,16 @@ name: Dependabot auto-merge
 #   - a major update;
 #   - a 0.x update that is not a patch: before 1.0 a minor bump may break the
 #     API (rust-ini 0.21.3 did, and rfd 0.15 -> 0.17 rewrote a backend), even
-#     though the version number only moved by a minor step.
+#     though the version number only moved by a minor step;
+#   - a pull request whose body lists fewer updates than it announces, or none
+#     this script can read (a pinned commit, a Docker tag): unknown is not safe.
 #
-# `pull_request_target` rather than `pull_request`: a pull request opened by
-# Dependabot runs `pull_request` workflows with a read-only token and only the
-# Dependabot secrets, so the release GitHub App could not be used. This one runs
-# the workflow from `main`, never checks the pull request's code out and only
-# reads its metadata, which is the safe use of that trigger.
+# It runs after the CI workflow rather than on `pull_request_target`: since
+# 5 December GitHub ends every `pull_request_target` run of this repository in
+# `startup_failure`, even a one-line workflow, while `workflow_run` is
+# untouched. `workflow_run` is just as privileged (the workflow comes from
+# `main`, with a write token) and this job never checks the pull request's code
+# out: it only reads the pull request's title and body through the API.
 #
 # The GitHub App's token (when set up, see docs/release-signing.md) enables the
 # auto-merge instead of the default one: a merge made with `GITHUB_TOKEN` does
@@ -24,42 +27,90 @@ name: Dependabot auto-merge
 # not have by default: for those the step below only logs a notice.
 
 on:
-  pull_request_target:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
 jobs:
   auto-merge:
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
 
     steps:
-      - name: Read what Dependabot is updating
-        id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Find the Dependabot pull request this CI run belongs to
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number=$(gh pr list --head "$HEAD_BRANCH" --state open --json number,author \
+            --jq '[.[] | select(.author.login | test("dependabot"))][0].number // empty')
+          if [ -z "$number" ]; then
+            echo "No open Dependabot pull request for $HEAD_BRANCH."
+            echo "number=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          current=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
+          if [ "$current" != "$HEAD_SHA" ]; then
+            echo "This CI run is for $HEAD_SHA, the pull request is already at $current: a newer run will decide."
+            echo "number=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
 
       - name: Decide whether this update is safe to merge unattended
         id: decision
+        if: ${{ steps.pr.outputs.number != '' }}
         env:
-          UPDATES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.pr.outputs.number }}
         run: |
-          risky=$(printf '%s' "$UPDATES" | jq -r '
-            [ .[]
-              | select(
-                  .updateType == "version-update:semver-major"
-                  or (.updateType != "version-update:semver-patch"
-                      and ((.prevVersion // "") | startswith("0.")))
-                )
-              | "\(.dependencyName) \(.prevVersion) -> \(.newVersion) (\(.updateType))"
-            ] | .[]')
+          body=$(gh pr view "$NUMBER" --json body --jq .body)
+          updates=$(
+            {
+              printf '%s\n' "$body" | grep -oE 'Updates `[^`]+` from [^ ]+ to [^ ]+' \
+                | sed -E 's/Updates `([^`]+)` from ([^ ]+) to ([^ ]+)/\1 \2 \3/' || true
+              printf '%s\n' "$body" | grep -oE 'Bumps \[[^]]+\]\([^)]*\) from [^ ]+ to [^ ]+' \
+                | sed -E 's/Bumps \[([^]]+)\]\([^)]*\) from ([^ ]+) to ([^ ]+)/\1 \2 \3/' || true
+            } | sort -u
+          )
+          found=$(printf '%s\n' "$updates" | grep -c . || true)
+          announced=$(printf '%s\n' "$body" | grep -oE 'with [0-9]+ updates?' | grep -oE '[0-9]+' | head -1 || true)
+          echo "Updates read from the pull request ($found, announced: ${announced:-1}):"
+          printf '%s\n' "$updates"
+          if [ "$found" -eq 0 ] || { [ -n "$announced" ] && [ "$found" -lt "$announced" ]; }; then
+            echo "Cannot read every update: a human should read this one."
+            echo "auto=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          risky=""
+          while read -r name prev next; do
+            [ -z "$name" ] && continue
+            prev=${prev#v}; next=${next#v}
+            prev_major=${prev%%.*}; next_major=${next%%.*}
+            prev_minor=$(printf '%s' "$prev" | cut -d. -f2)
+            next_minor=$(printf '%s' "$next" | cut -d. -f2)
+            if [ "$prev_major" != "$next_major" ]; then
+              risky="$risky$name $prev -> $next (major)"$'\n'
+            elif [ "$prev_major" = "0" ] && [ "$prev_minor" != "$next_minor" ]; then
+              risky="$risky$name $prev -> $next (0.x minor)"$'\n'
+            fi
+          done <<< "$updates"
           if [ -n "$risky" ]; then
             echo "A human should read this one:"
-            echo "$risky"
+            printf '%s' "$risky"
             echo "auto=false" >> "$GITHUB_OUTPUT"
           else
             echo "Only patch and minor updates of 1.x+ packages."
@@ -77,8 +128,9 @@ jobs:
       - name: Enable auto-merge
         if: ${{ steps.decision.outputs.auto == 'true' }}
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.pr.outputs.number }}
           GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
         run: |
-          gh pr merge --auto --rebase "$PR_URL" \
-            || echo "::notice::Auto-merge could not be enabled for $PR_URL (it edits workflow files, or the ruleset on main does not require checks)."
+          gh pr merge --auto --rebase "$NUMBER" \
+            || echo "::notice::Auto-merge could not be enabled for #$NUMBER (it edits workflow files, or the ruleset on main does not require checks)."
