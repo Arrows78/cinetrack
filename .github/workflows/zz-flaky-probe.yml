@@ -1,0 +1,38 @@
+name: Flaky probe
+on:
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: "Runs per job"
+        default: "6"
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache: false
+          rustflags: ""
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: "./src-tauri -> target"
+      - name: Build tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --no-run
+      - name: Repeat the test
+        env:
+          RUST_BACKTRACE: "1"
+        run: |
+          fails=0
+          for i in $(seq 1 "${{ inputs.repeat }}"); do
+            cargo test --locked --manifest-path src-tauri/Cargo.toml --lib random_sequences_with_restarts_in_the_middle || fails=$((fails+1))
+          done
+          echo "failures: $fails"
+          [ "$fails" = 0 ]

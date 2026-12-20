@@ -1,6 +1,9 @@
 name: Probe
 on:
   pull_request_target:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 permissions:
   contents: read
 jobs:
@@ -8,4 +11,4 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - run: echo "probe ok"
+      - run: echo "probe ok ${{ github.event_name }}"
