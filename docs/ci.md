@@ -11,10 +11,13 @@ formatting, TypeScript, unit coverage, the production build, version
 consistency, and bundle budgets. `pnpm bundle:check` enforces a 4 MiB total
 `dist/` budget and a 450 KiB maximum JavaScript chunk.
 
-The budget exempts Clerk's vendor chunk (`dist/assets/clerk.*.js`): `clerk-js/no-rhc`
-is already the smallest entry point Clerk offers, so the exemption is scoped to
-that exact chunk rather than raising the per-chunk limit for everything — see
-`EXEMPT_LARGE_CHUNKS` in `scripts/check-bundle-budget.mjs`.
+The budget exempts Clerk's vendor chunk (`dist/assets/clerk.*.js`) from both the
+per-chunk limit and the total: `clerk-js/no-rhc` is already the smallest entry
+point Clerk offers and is loaded on demand, so the exemption is scoped to that
+exact chunk rather than raising the limits for everything — see
+`EXEMPT_LARGE_CHUNKS` in `scripts/check-bundle-budget.mjs`. Fonts ship as woff2
+only: `dropWoffFallbacks` in `vite.config.ts` removes the woff fallbacks that
+Fontsource adds to every face, since every webview Tauri runs on reads woff2.
 
 The Rust matrix runs on Linux, Windows, and macOS. Build-script and linker
 warnings are not denied (`.cargo/config.toml` overrides `build.warnings` and
@@ -75,7 +78,9 @@ The npm `@tauri-apps/*` packages and their Rust crates must share a major.minor
 Dependabot bumps the two sides in separate PRs, so `pnpm version:check` — run by
 the frontend job — compares the installed npm versions with `Cargo.lock` and
 fails early, naming the pairs. When it fails on a Dependabot PR, bump the other
-side in the same PR.
+side in the same PR. The npm side is published before its crates, so `dependabot.yml`
+ignores minor and major updates of `@tauri-apps/*` (patches still flow): the npm
+and cargo sides are moved together by hand once the matching crates are released.
 
 ## Advisory ignores
 
@@ -86,8 +91,10 @@ lockfile, a `Cargo.toml`, an `osv-scanner.toml` or the workflow, and on every
 pull request. `security-ok` (last job of `security.yml`) is the one check to
 require for them, next to `ci-ok`: it is green only when both scans are, so a
 vulnerable dependency cannot be auto-merged. A new advisory therefore blocks
-the pull requests open at that moment, never `main` itself; the daily run
-surfaces it as a failing run of its own.
+the pull requests open at that moment, never `main` itself. The `report` job of
+`security.yml` turns a failing daily run (or push to `main`) into one GitHub
+issue labelled `security-audit`: opened on the first failure, commented on each
+further one, closed when the audit is green again.
 
 `osv-scan` reads one `osv-scanner.toml` per lockfile directory (the repo root for
 `pnpm-lock.yaml`, `src-tauri/` for `Cargo.lock`). `cargo-audit` does not read
@@ -95,7 +102,8 @@ that file, so its step collects every `id = "RUSTSEC-..."` line of
 `src-tauri/osv-scanner.toml`: that file is the single list of accepted Rust
 advisories. List the RUSTSEC id of an advisory there (alongside its GHSA alias if
 it has one). Every ignore carries its reason, and expires on its own
-(`ignoreUntil`).
+(`ignoreUntil`). The expiry dates are staggered by dependency family (GTK3 chain,
+zip, Stronghold, zbus, chrono, SQLite) so they do not all fall due on the same day.
 
 For local changes, run the narrowest relevant command while iterating and use
 `pnpm validate` before opening a pull request.
