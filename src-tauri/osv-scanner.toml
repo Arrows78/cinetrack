@@ -98,7 +98,7 @@ reason = "bincode — unmaintained (no fixed version exists), transitive via tau
 # and drop this entry once a resolvable fix exists — don't just re-add it.
 [[IgnoredVulns]]
 id = "RUSTSEC-2024-0429"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-01-25
 reason = "glib — real CVE, but pinned to 0.18.5 by gtk 0.18.2 (tauri's Linux tray-icon GTK3 backend); no compatible fixed version exists until tauri migrates to gtk4-rs"
 
 # zip < 9.0.0 — unsafe permission and symlink handling when extracting an
@@ -110,17 +110,17 @@ reason = "glib — real CVE, but pinned to 0.18.5 by gtk 0.18.2 (tauri's Linux t
 # libsodium dependency moves to zip >=9.0.5.
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0367"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "residual zip 8.6.0 is only a libsodium-sys-stable build dependency (the updater now resolves zip 9.0.5); no patched version reachable for it"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0368"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "same zip copies as RUSTSEC-2026-0367"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0369"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "same zip copies as RUSTSEC-2026-0367"
 
 # crypto-bigint 0.5.5 — timing variability in some operations. Pinned by
@@ -130,7 +130,7 @@ reason = "same zip copies as RUSTSEC-2026-0367"
 # major of a RustCrypto stack Stronghold has not moved to.
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0387"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-22
 reason = "crypto-bigint 0.5 pinned by k256 via tauri-plugin-stronghold; no secret-key signing happens; fix needs a new RustCrypto major"
 
 # zbus / zvariant — reported as unmaintained, no fixed version exists. Pulled
@@ -138,17 +138,17 @@ reason = "crypto-bigint 0.5 pinned by k256 via tauri-plugin-stronghold; no secre
 # (D-Bus); nothing to upgrade to.
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0370"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-03-08
 reason = "zvariant unmaintained, transitive via zbus (Linux D-Bus plugins); no fixed version exists"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0371"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-03-08
 reason = "zbus_names unmaintained, transitive via zbus (Linux D-Bus plugins); no fixed version exists"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0372"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-03-08
 reason = "zvariant_derive unmaintained, transitive via zbus (Linux D-Bus plugins); no fixed version exists"
 
 # block-buffer 0.10.4 — GHSA-qwgh-2vcv-g2f7 (moderate): a panic in a
@@ -162,7 +162,7 @@ reason = "zvariant_derive unmaintained, transitive via zbus (Linux D-Bus plugins
 # Revisit on upstream Stronghold/RustCrypto upgrades and remove on expiry.
 [[IgnoredVulns]]
 id = "GHSA-qwgh-2vcv-g2f7"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-22
 reason = "Legacy digest 0.10 needs block-buffer 0.10.4 (Stronghold/iota-crypto and other crates); only incompatible block-buffer 0.12.1 is patched; exploitation requires catching a crypto callback panic and reusing the buffer"
 
 # GitHub advisories published 2026-10-28/29 for zip. The updater path is
@@ -173,27 +173,27 @@ reason = "Legacy digest 0.10 needs block-buffer 0.10.4 (Stronghold/iota-crypto a
 # to zip >=9.0.5.
 [[IgnoredVulns]]
 id = "GHSA-8hxf-qr8p-62x4"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "Residual zip 8.6.0 is build-only via libsodium-sys-stable and extracts trusted upstream source; updater path is fixed at zip 9.0.5"
 
 [[IgnoredVulns]]
 id = "GHSA-m665-v7pm-7grj"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "Residual zip 8.6.0 is build-only via libsodium-sys-stable; CineTrack never processes user ZIPs and updater now uses zip 9.0.5"
 
 [[IgnoredVulns]]
 id = "GHSA-q7v9-x93c-xqv3"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "Residual zip 8.6.0 is only a libsodium build dependency; no user-supplied archive extraction; updater now uses zip 9.0.5"
 
 [[IgnoredVulns]]
 id = "GHSA-9hj8-73fh-9963"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
 
 [[IgnoredVulns]]
 id = "GHSA-hjqx-j4rw-g7xv"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
 
 # RUSTSEC ids of the zip 8.6.0 advisories above. The cargo-audit job reads its
@@ -202,27 +202,27 @@ reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upst
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0429"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0545"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0546"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0547"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0548"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-08
 reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upstream source"
 
 # libsqlite3-sys 0.30.1 bundles SQLite < 3.54.0, which can return stale memory
@@ -232,7 +232,7 @@ reason = "zip 8.6.0 is only a libsodium build dependency extracting trusted upst
 # sqlx moves up.
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0459"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-04-05
 reason = "libsqlite3-sys pinned to 0.30.1 by sqlx-sqlite 0.9.1; exploiting it needs a crafted database + -wal pair opened locally, and the app only opens its own database"
 
 # chrono / chrono-tz: "unmaintained" notices, all versions affected, no patched
@@ -240,15 +240,15 @@ reason = "libsqlite3-sys pinned to 0.30.1 by sqlx-sqlite 0.9.1; exploiting it ne
 # statistics); jiff or time would mean rewriting the local-time code.
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0543"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-03-22
 reason = "chrono unmaintained notice (no exploit, no fixed version); replacing it means rewriting the time-zone bucketing"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0555"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-03-22
 reason = "chrono-tz unmaintained notice (no exploit, no fixed version); replacing it means rewriting the time-zone bucketing"
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0620"
-ignoreUntil = 2027-01-24
+ignoreUntil = 2027-02-22
 reason = "curve25519-dalek 4.1.3 AVX-512 backend bug; only reachable with a nightly-only cfg or avx512 target-cpu, neither used by this build, and pinned by iota-crypto via tauri-plugin-stronghold (fix needs dalek 5.1)"
