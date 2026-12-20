@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/Arrows78/cinetrack/compare/v0.6.0...v0.6.1) (2026-12-20)
+
+
+### Bug fixes
+
+* **deps:** hold the [@tauri-apps](https://github.com/tauri-apps) packages at the version of their Rust crates ([4034293](https://github.com/Arrows78/cinetrack/commit/40342931fbebd7130c553328d4ec3f246044bbb5))
+
 ## [0.6.0](https://github.com/Arrows78/cinetrack/compare/v0.5.0...v0.6.0) (2026-12-20)
 
 
