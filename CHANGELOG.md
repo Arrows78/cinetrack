@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.3](https://github.com/Arrows78/cinetrack/compare/v0.6.2...v0.6.3) (2026-12-20)
+
+
+### Bug fixes
+
+* **ci:** run the Dependabot auto-merge after the CI instead of on pull_request_target ([6fbd928](https://github.com/Arrows78/cinetrack/commit/6fbd928a1107a4935213e3eb45f62ac061f0cbd3))
+
 ## [0.6.2](https://github.com/Arrows78/cinetrack/compare/v0.6.1...v0.6.2) (2026-12-20)
 
 
